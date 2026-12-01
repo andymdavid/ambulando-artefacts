@@ -1,0 +1,51 @@
+# Ambulando artefacts
+
+A house style for the HTML artefacts agents write into Ambulando threads: a CSS kit, a skill that tells agents how to
+use it, and templates for common jobs (reports, presentations, cost models). Today each agent invents its own CSS, so
+artefacts look generic and inconsistent. This repo gives agents one kit to work from, and can become the default for
+cloud agents.
+
+## How artefacts are shown, and what that means here
+
+An HTML artefact is a complete page an agent saves to a channel as a File. Ambulando shows it unchanged in a sandboxed
+web view with this Content-Security-Policy:
+
+```
+default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:;
+font-src data:; connect-src 'none'; media-src data: blob:; frame-src 'none'; form-action 'none'; base-uri 'none'
+```
+
+- **Self-contained.** No network: no web fonts, CDNs or remote images. Everything is inline; fonts and images are
+  `data:` URLs.
+- **Scripts work, saving does not.** Inline JavaScript runs (slide navigation, live recalculation), but the view keeps
+  no storage and can't send requests, so edits are lost on close. `<form>` submission is blocked.
+- **Each artefact carries the kit.** Styling lives in the page, not the app, so an artefact looks the same in the Mac,
+  iPhone and web apps.
+
+## Layout
+
+```
+fonts/      Geist and Geist Mono variable fonts (SIL OFL 1.1, fonts/Geist-OFL.txt)
+kit/        build.py and its generated, paste-ready CSS
+skills/     the agent skill (SKILL.md and what it points to)
+templates/  one folder per template: template.html + manifest
+examples/   templates filled with realistic content, for review
+```
+
+## Fonts
+
+Geist for text and Geist Mono for code, IDs and keys, as in the Ambulando app. `kit/build.py` subsets each variable
+font to Latin and embeds it:
+
+| File | Embedded size | Use |
+|---|---|---|
+| `kit/fonts-sans.css` | ~40KB | Always |
+| `kit/fonts-mono.css` | ~32KB | Only with code, IDs or keys (Geist has tabular figures, so tables don't need it) |
+| `kit/fonts-italic.css` | ~42KB | Optional; without it the browser slants upright Geist |
+
+Rebuild after changing `fonts/`:
+
+```
+python3 -m venv .venv && .venv/bin/pip install fonttools brotli   # once
+.venv/bin/python kit/build.py
+```
