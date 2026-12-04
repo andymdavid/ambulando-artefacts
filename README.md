@@ -27,7 +27,9 @@ font-src data:; connect-src 'none'; media-src data: blob:; frame-src 'none'; for
 ```
 fonts/      Geist and Geist Mono variable fonts (SIL OFL 1.1, fonts/Geist-OFL.txt)
 kit/        build.py and its generated, paste-ready CSS
-skills/     the agent skill (SKILL.md and what it points to)
+skills/     the agent skill: SKILL.md, its own copy of the kit, and scripts/
+              assemble.py  puts the kit into a draft (agents never paste it by hand)
+              check.py     checks an artefact before saving (see below)
 templates/  one folder per template: template.html + manifest
 examples/   templates filled with realistic content, for review
 ```
@@ -49,3 +51,16 @@ Rebuild after changing `fonts/`:
 python3 -m venv .venv && .venv/bin/pip install fonttools brotli   # once
 .venv/bin/python kit/build.py
 ```
+
+## The checker
+
+`skills/ambulando-artefacts/scripts/check.py artefact.html` runs before an agent saves. Only two things block a save:
+a resource loaded from a URL (it would render broken) and a file over 5MB. Everything else is a warning the agent
+fixes within two rounds, then saves anyway. The user always gets the artefact.
+
+Text checks always run. With Chrome, Chromium or Edge installed it also renders the page at 420px and 980px, light and
+dark, under the app's sandbox policy, and checks overflow, contrast, tiny text, clipped boxes, slide overflow, script
+errors, font loading, heading order, line length, and the generated-page tells from `docs/research.md` (label above
+a heading, side bars, gradient text, tracked capitals, emoji, dot-joined lines, fonts outside the kit). About a second.
+
+Tests: `.venv/bin/python kit/build.py && python3 -m unittest discover tests`

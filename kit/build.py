@@ -71,6 +71,11 @@ def main() -> None:
     components = (KIT / 'artefacts.css').read_text()
     (KIT / 'kit.css').write_text(header + blocks[('Geist', 'normal')] + components)
     (KIT / 'kit-mono.css').write_text(header + blocks[('Geist', 'normal')] + blocks[('Geist Mono', 'normal')] + components)
+    # The skill carries its own copy, so it works when installed on its own.
+    skill_kit = ROOT / 'skills' / 'ambulando-artefacts' / 'kit'
+    skill_kit.mkdir(parents=True, exist_ok=True)
+    for name in ('kit.css', 'kit-mono.css'):
+        (skill_kit / name).write_text((KIT / name).read_text())
     assemble_examples()
     for file, before, after in sizes:
         print(f'{file}: {before / 1024:.0f}KB -> {after / 1024:.0f}KB subset, {after * 4 / 3 / 1024:.0f}KB embedded')
