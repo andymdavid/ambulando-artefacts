@@ -1,6 +1,6 @@
-"""The checker finds what it should on a generic page and nothing on the examples.
+"""The checker finds what it should on a generic page and nothing on the examples, in each engine it can find.
 
-    python3 -m unittest discover tests      (rebuild the examples first: .venv/bin/python kit/build.py)
+    .venv/bin/python -m unittest discover tests      (rebuild the examples first: .venv/bin/python kit/build.py)
 """
 import json
 import subprocess
@@ -13,18 +13,20 @@ CHECK = ROOT / 'skills' / 'ambulando-artefacts' / 'scripts' / 'check.py'
 sys.path.insert(0, str(CHECK.parent))
 import check  # noqa: E402
 
-RENDERS = check.find_browser() is not None
+ENGINES = [e for e in ('webkit', 'chrome') if check.choose_engine(e)[0] == e]
+RENDER_RULES = {'overflow', 'low-contrast', 'tiny-text', 'tracked-caps', 'emoji', 'dot-joined', 'label-above-heading',
+                'off-kit-font', 'gradient-text', 'side-bar', 'headings'}
 
 
-def run(path):
-    result = subprocess.run([sys.executable, str(CHECK), str(path), '--json'], capture_output=True, text=True, timeout=120)
+def run(path, *flags):
+    result = subprocess.run([sys.executable, str(CHECK), str(path), '--json', *flags], capture_output=True, text=True, timeout=120)
     return result.returncode, json.loads(result.stdout)
 
 
 class StockAIPage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.code, cls.report = run(ROOT / 'tests' / 'fixtures' / 'stock-ai.html')
+        cls.code, cls.report = run(ROOT / 'tests' / 'fixtures' / 'stock-ai.html', '--static')
         cls.blocking = {f['rule'] for f in cls.report['blocking']}
         cls.warnings = {f['rule'] for f in cls.report['warnings']}
 
@@ -36,20 +38,23 @@ class StockAIPage(unittest.TestCase):
     def test_static_warnings(self):
         self.assertLessEqual({'network-call', 'no-kit', 'no-title', 'no-lang', 'no-viewport'}, self.warnings)
 
-    @unittest.skipUnless(RENDERS, 'no browser to render with')
+    @unittest.skipUnless(ENGINES, 'no engine to render with')
     def test_render_warnings(self):
-        self.assertLessEqual({'overflow', 'low-contrast', 'tiny-text', 'tracked-caps', 'emoji', 'dot-joined',
-                              'label-above-heading', 'off-kit-font', 'gradient-text', 'side-bar', 'headings'}, self.warnings)
+        for engine in ENGINES:
+            with self.subTest(engine):
+                code, report = run(ROOT / 'tests' / 'fixtures' / 'stock-ai.html', '--engine', engine)
+                self.assertEqual(report['engine'], engine)
+                self.assertLessEqual(RENDER_RULES, {f['rule'] for f in report['warnings']})
 
 
 class Examples(unittest.TestCase):
     def test_examples_are_clean(self):
-        for name in ('report', 'presentation', 'cost-model'):
-            with self.subTest(name):
-                code, report = run(ROOT / 'examples' / f'{name}.html')
-                self.assertEqual(code, 0)
-                self.assertEqual(report['warnings'], [], report['warnings'])
-                self.assertEqual(report['rendered'], RENDERS)
+        for engine in ENGINES or ['']:
+            for name in ('report', 'presentation', 'cost-model'):
+                with self.subTest(engine=engine, example=name):
+                    code, report = run(ROOT / 'examples' / f'{name}.html', *(['--engine', engine] if engine else ['--static']))
+                    self.assertEqual(code, 0)
+                    self.assertEqual(report['warnings'], [], report['warnings'])
 
 
 if __name__ == '__main__':

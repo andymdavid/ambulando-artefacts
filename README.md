@@ -58,9 +58,11 @@ python3 -m venv .venv && .venv/bin/pip install fonttools brotli   # once
 a resource loaded from a URL (it would render broken) and a file over 5MB. Everything else is a warning the agent
 fixes within two rounds, then saves anyway. The user always gets the artefact.
 
-Text checks always run. With Chrome, Chromium or Edge installed it also renders the page at 420px and 980px, light and
-dark, under the app's sandbox policy, and checks overflow, contrast, tiny text, clipped boxes, slide overflow, script
+Text checks always run. It then renders the page at 420px and 980px, light and dark, under the app's sandbox policy,
+in WebKit through Playwright if available (Ambulando shows artefacts in WebKit's WKWebView, so this is closest to
+what people see), otherwise in an installed Chrome, Chromium or Edge, otherwise not at all (it says so). It checks overflow, contrast, tiny text, clipped boxes, slide overflow, script
 errors, font loading, heading order, line length, and the generated-page tells from `docs/research.md` (label above
 a heading, side bars, gradient text, tracked capitals, emoji, dot-joined lines, fonts outside the kit). About a second.
 
-Tests: `.venv/bin/python kit/build.py && python3 -m unittest discover tests`
+Setup for WebKit, once: `.venv/bin/pip install playwright && .venv/bin/python -m playwright install webkit`.
+Tests (both engines when present): `.venv/bin/python kit/build.py && .venv/bin/python -m unittest discover tests`

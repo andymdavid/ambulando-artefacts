@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """Check an assembled artefact before saving it.
 
-    python3 scripts/check.py artefact.html [--json] [--static]
+    python3 scripts/check.py artefact.html [--json] [--static] [--engine webkit|chrome]
 
 Two kinds of finding:
   BLOCKING  the artefact would break in Ambulando (a resource it can't load, or too large). Fix, then save.
   WARNING   it works but falls short of the house style. Fix what you can, check again, and after two rounds save
             anyway and mention what is left. A warning never stops a save.
 
-Quick text checks always run. If Chrome, Chromium or Edge is installed, the page is also rendered at 420px (the thread
-panel) and 980px, light and dark, under the app's sandbox policy. Without a browser the render checks are skipped and
-the report says so. Exit code 2 means blocking findings, otherwise 0. Standard library only.
+Quick text checks always run. The page is then rendered at 420px (the thread panel) and 980px, light and dark, under
+the app's sandbox policy, in the first engine available:
+  1. WebKit through Playwright (pip install playwright && python3 -m playwright install webkit). Ambulando shows
+     artefacts in WebKit (WKWebView), so this is the closest to what people see.
+  2. An installed Chrome, Chromium or Edge (the web app's most common engine).
+Without either, the render checks are skipped and the report says so. Exit code 2 means blocking findings, otherwise
+0. Standard library only; Playwright is optional.
 """
 import html as htmlmod
 import json
@@ -267,10 +271,45 @@ def find_browser():
     return next((c for c in candidates if c and Path(c).exists()), None)
 
 
-def render_checks(text: str, browser: str) -> list:
+def harness_page(text: str) -> str:
     frames = [[w, t] for w in WIDTHS for t in THEMES]
-    page = (HARNESS.replace('__SOURCE__', json.dumps(text).replace('</', '<\\/')).replace('__FRAMES__', json.dumps(frames))
+    return (HARNESS.replace('__SOURCE__', json.dumps(text).replace('</', '<\\/')).replace('__FRAMES__', json.dumps(frames))
             .replace('__CSP__', json.dumps(CSP)).replace('__CHECKS__', FRAME_CHECKS))
+
+
+def webkit_available() -> bool:
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return False
+    try:
+        with sync_playwright() as pw:
+            return Path(pw.webkit.executable_path).exists()
+    except Exception:
+        return False
+
+
+def run_webkit(page: str):
+    """The harness's result JSON, rendered in Playwright's WebKit; None if it produced none."""
+    from playwright.sync_api import sync_playwright
+    with tempfile.TemporaryDirectory() as tmp:
+        harness = Path(tmp) / 'harness.html'
+        harness.write_text(page, encoding='utf-8')
+        with sync_playwright() as pw:
+            browser = pw.webkit.launch()
+            try:
+                tab = browser.new_page(viewport={'width': 1500, 'height': 1000})
+                tab.goto(harness.as_uri())
+                tab.wait_for_function("document.getElementById('result').textContent.length > 0", timeout=30000)
+                return tab.text_content('#result')
+            except Exception:
+                return None
+            finally:
+                browser.close()
+
+
+def run_chrome(page: str, browser: str):
+    """The harness's result JSON, rendered in headless Chrome; None if it produced none."""
     with tempfile.TemporaryDirectory() as tmp:
         harness = Path(tmp) / 'harness.html'
         harness.write_text(page, encoding='utf-8')
@@ -280,12 +319,30 @@ def render_checks(text: str, browser: str) -> list:
         try:
             dom = subprocess.run(command, capture_output=True, text=True, timeout=60).stdout
         except subprocess.TimeoutExpired:
-            return [finding('warn', 'render-skipped', 'The browser did not finish within 60s; render checks skipped.')]
+            return None
     match = re.search(r'<pre id="result">(.*?)</pre>', dom, re.S)
-    if not match or not match.group(1).strip():
-        return [finding('warn', 'render-skipped', 'The browser returned no result; render checks skipped.')]
+    return htmlmod.unescape(match.group(1)) if match and match.group(1).strip() else None
+
+
+def choose_engine(preferred: str = ''):
+    """('webkit', None), ('chrome', path) or (None, None)."""
+    chrome = find_browser()
+    if preferred == 'chrome':
+        return ('chrome', chrome) if chrome else (None, None)
+    if webkit_available():
+        return 'webkit', None
+    if preferred == 'webkit':
+        return None, None
+    return ('chrome', chrome) if chrome else (None, None)
+
+
+def render_checks(text: str, engine: str, browser: str = None) -> list:
+    page = harness_page(text)
+    result = run_webkit(page) if engine == 'webkit' else run_chrome(page, browser)
+    if not result:
+        return [finding('warn', 'render-skipped', f'{engine} returned no result; render checks skipped.')]
     out = []
-    for frame in json.loads(htmlmod.unescape(match.group(1))):
+    for frame in json.loads(result):
         for f in frame['findings']:
             out.append(finding('warn', f['rule'], f['message'], f['where']) | {'frame': f"{frame['width']} {frame['theme']}"})
     return merge_frames(out)
@@ -309,23 +366,24 @@ def merge_frames(findings: list) -> list:
 
 
 def main() -> None:
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    args = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('--') and sys.argv[i - 1] != '--engine']
     if len(args) != 1:
         raise SystemExit(__doc__)
     path = Path(args[0])
     data = path.read_bytes()
     text = data.decode('utf-8', errors='replace')
     findings = static_checks(text, len(data))
-    browser = None if '--static' in sys.argv else find_browser()
+    preferred = sys.argv[sys.argv.index('--engine') + 1] if '--engine' in sys.argv[:-1] else ''
+    engine, browser = (None, None) if '--static' in sys.argv else choose_engine(preferred)
     rendered = False
-    if browser:   # render even with blocking findings, so one round can fix everything
-        findings += render_checks(text, browser)
+    if engine:   # render even with blocking findings, so one round can fix everything
+        findings += render_checks(text, engine, browser)
         rendered = not any(f['rule'] == 'render-skipped' for f in findings)
     blocking = [f for f in findings if f['level'] == 'block']
     warnings = [f for f in findings if f['level'] == 'warn']
 
     if '--json' in sys.argv:
-        print(json.dumps({'file': str(path), 'bytes': len(data), 'rendered': rendered,
+        print(json.dumps({'file': str(path), 'bytes': len(data), 'rendered': rendered, 'engine': engine if rendered else None,
                           'blocking': blocking, 'warnings': warnings}, indent=2))
     else:
         print(f'{path}  {len(data) / 1024:.0f}KB')
@@ -341,9 +399,11 @@ def main() -> None:
         if not blocking and not warnings:
             print('No findings.')
         if rendered:
-            print(f'\nRendered at {" and ".join(map(str, WIDTHS))}px, light and dark.')
+            name = 'WebKit (Playwright)' if engine == 'webkit' else 'Chrome'
+            print(f'\nRendered in {name} at {" and ".join(map(str, WIDTHS))}px, light and dark.')
         else:
-            print('\nRender checks skipped' + ('' if browser or '--static' in sys.argv else ': no Chrome, Chromium or Edge found') + '. Text checks only.')
+            reason = '' if engine or '--static' in sys.argv else ': no Playwright WebKit and no Chrome, Chromium or Edge found'
+            print('\nRender checks skipped' + reason + '. Text checks only.')
     sys.exit(2 if blocking else 0)
 
 
