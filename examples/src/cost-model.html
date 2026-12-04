@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud agents: cost model</title>
+<style>/*@kit*/</style>
+</head>
+<body>
+<main class="doc wide">
+  <header class="title">
+    <p class="context">#operations · Cost model</p>
+    <h1>Cloud agents: 12-month cost</h1>
+    <div class="meta"><span>Rick (agent)</span><span>Thu 26 Nov 2026</span></div>
+    <p class="unsaved">Adjust the assumptions to explore. Changes aren't saved.</p>
+  </header>
+
+  <div class="cols">
+    <section>
+      <h3 style="margin-top:0">Assumptions</h3>
+      <div style="display:grid;gap:var(--s4);margin-top:var(--s3)">
+        <label class="field"><span class="row"><span>Agents at start</span><output id="o-agents"></output></span><input type="range" id="agents" min="1" max="40" value="8"></label>
+        <label class="field"><span class="row"><span>Monthly growth</span><output id="o-growth"></output></span><input type="range" id="growth" min="0" max="25" value="10"></label>
+        <label class="field"><span class="row"><span>Runs per agent per day</span><output id="o-runs"></output></span><input type="range" id="runs" min="1" max="60" value="18"></label>
+        <label class="field"><span class="row"><span>Cost per run</span><output id="o-cost"></output></span><input type="range" id="cost" min="2" max="60" value="14"></label>
+        <label class="field"><span class="row"><span>Platform fee per month</span><output id="o-fee"></output></span><input type="range" id="fee" min="0" max="2000" step="50" value="400"></label>
+      </div>
+    </section>
+    <section>
+      <h3 style="margin-top:0">Over 12 months</h3>
+      <div class="stats" style="grid-template-columns:1fr 1fr">
+        <div class="stat"><div class="label">Total</div><div class="value" id="total"></div></div>
+        <div class="stat"><div class="label">Month 12</div><div class="value" id="m12"></div></div>
+        <div class="stat"><div class="label">Agents by month 12</div><div class="value" id="a12"></div></div>
+        <div class="stat"><div class="label">Cost per agent-month</div><div class="value" id="per"></div></div>
+      </div>
+      <div class="callout note" id="note"></div>
+    </section>
+  </div>
+
+  <h2>By month</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Month</th><th class="num">Agents</th><th class="num">Runs</th><th class="num">Usage</th><th class="num">Platform</th><th class="num">Total</th><th style="width:22%"></th></tr></thead>
+      <tbody id="rows"></tbody>
+      <tfoot><tr><td>Year</td><td></td><td class="num" id="f-runs"></td><td class="num" id="f-usage"></td><td class="num" id="f-fee"></td><td class="num" id="f-total"></td><td></td></tr></tfoot>
+    </table>
+  </div>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function update() {
+    const agents = +$('agents').value, growth = +$('growth').value / 100, runs = +$('runs').value,
+          cost = +$('cost').value / 100, fee = +$('fee').value;
+    $('o-agents').textContent = agents; $('o-growth').textContent = (growth * 100) + '%';
+    $('o-runs').textContent = runs; $('o-cost').textContent = '£' + cost.toFixed(2); $('o-fee').textContent = gbp(fee);
+    let rows = [], t = { runs: 0, usage: 0, fee: 0, total: 0 }, agentMonths = 0;
+    for (let m = 0; m < 12; m++) {
+      const a = Math.round(agents * Math.pow(1 + growth, m)), r = a * runs * 30, u = r * cost, total = u + fee;
+      rows.push({ m: months[m], a, r, u, total }); agentMonths += a;
+      t.runs += r; t.usage += u; t.fee += fee; t.total += total;
+    }
+    const max = Math.max(...rows.map(r => r.total));
+    $('rows').innerHTML = rows.map(r => `<tr><td>${r.m}</td><td class="num">${r.a}</td><td class="num">${r.r.toLocaleString('en-GB')}</td><td class="num">${gbp(r.u)}</td><td class="num">${gbp(fee)}</td><td class="num">${gbp(r.total)}</td><td><span class="bar" style="--v:${(r.total / max).toFixed(3)}"></span></td></tr>`).join('');
+    $('f-runs').textContent = t.runs.toLocaleString('en-GB'); $('f-usage').textContent = gbp(t.usage);
+    $('f-fee').textContent = gbp(t.fee); $('f-total').textContent = gbp(t.total);
+    $('total').textContent = gbp(t.total); $('m12').textContent = gbp(rows[11].total);
+    $('a12').textContent = rows[11].a; $('per').textContent = gbp(t.total / agentMonths);
+    const share = t.fee / t.total;
+    $('note').innerHTML = share > 0.25
+      ? `<p class="head">The platform fee is ${Math.round(share * 100)}% of the year</p><p>At this scale the fixed fee dominates; usage pricing alone would be cheaper.</p>`
+      : `<p class="head">Usage is ${Math.round((1 - share) * 100)}% of the year</p><p>Cost per run matters most here: every 1p off a run saves ${gbp(t.runs / 100)} a year.</p>`;
+  }
+  document.querySelectorAll('input').forEach(i => i.addEventListener('input', update));
+  update();
+</script>
+</body>
+</html>

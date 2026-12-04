@@ -15,8 +15,15 @@ sandbox rules; read it first.
 - Mockups first: first templates are report, presentation and cost model, reviewed as a gallery before anything goes
   to an agent.
 
+## Repo
+
+GitHub: `andymdavid/ambulando-artefacts` (private). Push only when Andy asks.
+
+`kit/artefacts.css` is the source; `kit/build.py` writes the paste-ready `kit.css` / `kit-mono.css` and assembles
+`examples/src/*.html` into `examples/*.html` with the app's CSP. View with `python3 -m http.server` and open
+`gallery.html` (420pt thread panel and 980pt side by side, System/Light/Dark).
+
 ## Open
 
 - How Pete's agents load skills (Autopilot side). Pete wires the skill in; this repo only provides it.
-- Where the GitHub repo lives. Don't create a remote or push until Andy says.
 - Cost models can't save edits in the sandbox: say so in the template, or it needs a napplet later.

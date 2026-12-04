@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artefacts that look like us</title>
+<style>/*@kit*/</style>
+</head>
+<body>
+<div class="deck">
+  <div class="stage">
+    <section class="slide divider">
+      <p class="context">Ambulando · Design review · Dec 2026</p>
+      <h1>Artefacts that look like us</h1>
+    </section>
+
+    <section class="slide">
+      <p class="context">The problem</p>
+      <h2>Every agent invents its own CSS</h2>
+      <p class="big" style="margin-top:4cqw">So every artefact looks like a different, generic website, and none of them look like Ambulando.</p>
+      <div class="foot"><span>Artefacts that look like us</span><span>2</span></div>
+    </section>
+
+    <section class="slide">
+      <p class="context">What we measured (sample figures)</p>
+      <h2>Last month's HTML artefacts</h2>
+      <div class="stats">
+        <div class="stat"><div class="label">Artefacts</div><div class="value">184</div><div class="note">across 12 channels</div></div>
+        <div class="stat"><div class="label">Distinct fonts</div><div class="value">9</div><div class="note">7 were system UI</div></div>
+        <div class="stat"><div class="label">Distinct accents</div><div class="value">31</div><div class="note">mostly blue and teal</div></div>
+        <div class="stat"><div class="label">Worked in dark mode</div><div class="value">14%</div><div class="note">the rest stayed white</div></div>
+      </div>
+      <div class="foot"><span>Artefacts that look like us</span><span>3</span></div>
+    </section>
+
+    <section class="slide">
+      <p class="context">The proposal</p>
+      <h2>One kit, pasted into every artefact</h2>
+      <ul style="margin-top:3cqw">
+        <li>Geist and the app's colours, light and dark</li>
+        <li>A short skill: plain HTML, kit classes, no custom CSS</li>
+        <li>Templates for reports, decks and cost models</li>
+      </ul>
+      <div class="foot"><span>Artefacts that look like us</span><span>4</span></div>
+    </section>
+
+    <section class="slide">
+      <p class="context">Next</p>
+      <h2>Try it with two agents for a week</h2>
+      <p class="big" style="margin-top:4cqw">Then compare: fewer lines written, fewer fixes asked for, and whether anyone notices.</p>
+      <div class="foot"><span>Artefacts that look like us</span><span>5</span></div>
+    </section>
+  </div>
+  <nav class="nav" aria-label="Slides">
+    <button class="btn" id="prev" aria-label="Previous slide">←</button>
+    <span id="count">1 / 5</span>
+    <button class="btn" id="next" aria-label="Next slide">→</button>
+  </nav>
+</div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('current', k === i));
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('prev').disabled = i === 0;
+    document.getElementById('next').disabled = i === slides.length - 1;
+  }
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+  });
+  show(0);
+</script>
+</body>
+</html>

@@ -14,6 +14,12 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / 'fonts'
 KIT = ROOT / 'kit'
+EXAMPLES = ROOT / 'examples'
+
+# The policy Ambulando puts on every HTML artefact (ToolboxViews.swift), so previews behave as in the app.
+CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; "
+       "connect-src 'none'; media-src data: blob:; frame-src 'none'; child-src 'none'; object-src 'none'; "
+       "form-action 'none'; base-uri 'none'")
 
 # Basic Latin, Latin-1, Latin Extended-A, general punctuation, currency, arrows, a few math signs.
 UNICODES = '0000-00FF,0131,0152-0153,02C6,02DA,02DC,0100-017F,2000-206F,20A0-20CF,2122,2190-2199,2212,2215,2264-2265'
@@ -61,10 +67,25 @@ def main() -> None:
     (KIT / 'fonts-sans.css').write_text(header + blocks[('Geist', 'normal')])
     (KIT / 'fonts-italic.css').write_text(header + blocks[('Geist', 'italic')])
     (KIT / 'fonts-mono.css').write_text(header + blocks[('Geist Mono', 'normal')])
+    # Paste-ready kits: fonts plus the component CSS. `kit.css` for most artefacts, `kit-mono.css` adds Geist Mono.
+    components = (KIT / 'artefacts.css').read_text()
+    (KIT / 'kit.css').write_text(header + blocks[('Geist', 'normal')] + components)
+    (KIT / 'kit-mono.css').write_text(header + blocks[('Geist', 'normal')] + blocks[('Geist Mono', 'normal')] + components)
+    assemble_examples()
     for file, before, after in sizes:
         print(f'{file}: {before / 1024:.0f}KB -> {after / 1024:.0f}KB subset, {after * 4 / 3 / 1024:.0f}KB embedded')
-    for name in ('fonts-sans.css', 'fonts-italic.css', 'fonts-mono.css'):
+    for name in ('fonts-sans.css', 'fonts-italic.css', 'fonts-mono.css', 'kit.css', 'kit-mono.css'):
         print(f'kit/{name}: {(KIT / name).stat().st_size / 1024:.0f}KB')
+
+
+def assemble_examples() -> None:
+    """examples/src/*.html -> examples/*.html: the kit replaces `/*@kit*/` (or `/*@kit-mono*/`), the app's CSP goes first."""
+    for src in sorted((EXAMPLES / 'src').glob('*.html')):
+        html = src.read_text()
+        html = html.replace('/*@kit-mono*/', (KIT / 'kit-mono.css').read_text()).replace('/*@kit*/', (KIT / 'kit.css').read_text())
+        html = html.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{CSP}">', 1)
+        (EXAMPLES / src.name).write_text(html)
+        print(f'examples/{src.name}: {len(html.encode()) / 1024:.0f}KB')
 
 
 if __name__ == '__main__':

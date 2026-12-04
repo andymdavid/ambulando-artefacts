@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artefact gallery</title>
+<style>
+  :root { color-scheme: light dark; --bg: #F7F7F8; --fg: #1B1C1F; --muted: #6B6E75; --border: #DCDCE1; --panel: #FFFFFF; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #08090A; --fg: #F7F8F8; --muted: #8A8F98; --border: #34343A; --panel: #141516; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; }
+  header { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+  h1 { font-size: 15px; margin: 0; }
+  .group { display: flex; gap: 4px; }
+  button { font: inherit; font-size: 13px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--fg); cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .note { color: var(--muted); font-size: 12px; margin-left: auto; }
+  main { padding: 24px; display: flex; gap: 24px; align-items: flex-start; overflow-x: auto; }
+  figure { margin: 0; flex: none; }
+  figcaption { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  iframe { display: block; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); height: calc(100vh - 140px); }
+  .panel { width: 420px; } .full { width: 980px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ambulando artefacts</h1>
+  <div class="group" id="examples"></div>
+  <div class="group" id="themes">
+    <button data-theme="" aria-pressed="true">System</button><button data-theme="light" aria-pressed="false">Light</button><button data-theme="dark" aria-pressed="false">Dark</button>
+  </div>
+  <span class="note">Sample content. Each frame runs under the app's artefact sandbox policy. Serve over http for the theme switch: <code>python3 -m http.server</code></span>
+</header>
+<main>
+  <figure><figcaption>Thread artefact panel · 420pt</figcaption><iframe class="panel" title="Panel width"></iframe></figure>
+  <figure><figcaption>Full window · 980pt</figcaption><iframe class="full" title="Full width"></iframe></figure>
+</main>
+<script>
+  const examples = { report: 'Report', presentation: 'Presentation', 'cost-model': 'Cost model' };
+  const frames = [...document.querySelectorAll('iframe')];
+  let current = location.hash.slice(1) in examples ? location.hash.slice(1) : 'report';
+  let theme = '';   // '' follows the system appearance, as the app's web view does
+  const applyTheme = f => { try { const root = f.contentDocument.documentElement; theme ? root.dataset.theme = theme : delete root.dataset.theme; } catch (e) {} };
+  frames.forEach(f => f.addEventListener('load', () => applyTheme(f)));
+  function load() {
+    frames.forEach(f => f.src = 'examples/' + current + '.html');
+    document.querySelectorAll('#examples button').forEach(b => b.setAttribute('aria-pressed', b.dataset.example === current));
+    location.hash = current;
+  }
+  for (const [id, name] of Object.entries(examples)) {
+    const b = document.createElement('button'); b.textContent = name; b.dataset.example = id;
+    b.onclick = () => { current = id; load(); }; document.getElementById('examples').append(b);
+  }
+  document.querySelectorAll('#themes button').forEach(b => b.onclick = () => {
+    theme = b.dataset.theme; frames.forEach(applyTheme);
+    document.querySelectorAll('#themes button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+  load();
+</script>
+</body>
+</html>
