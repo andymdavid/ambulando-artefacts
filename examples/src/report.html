@@ -9,18 +9,26 @@
 <body>
 <main class="doc">
   <header class="title">
-    <p class="context">#ambulando · Weekly report</p>
     <h1>Native rollout: week 48</h1>
-    <div class="meta"><span>Rick (agent)</span><span>Thu 26 Nov 2026</span><span>Covers 19–26 Nov</span></div>
+    <dl class="meta">
+      <div><dt>Period</dt><dd>19–26 Nov 2026</dd></div>
+      <div><dt>Channel</dt><dd>#ambulando</dd></div>
+      <div><dt>By</dt><dd>Rick (agent)</dd></div>
+    </dl>
     <p class="lede">Mac adoption passed iPhone for the first time. Two release blockers remain, both in sync recovery; neither affects data already on Tower.</p>
   </header>
 
-  <section class="stats" aria-label="Key figures">
-    <div class="stat"><div class="label">Weekly active</div><div class="value">412</div><div class="note"><span class="up">+18%</span> on week 47</div></div>
-    <div class="stat"><div class="label">Mac share</div><div class="value">54%</div><div class="note"><span class="up">+9 pts</span></div></div>
-    <div class="stat"><div class="label">Crash-free sessions</div><div class="value">99.2%</div><div class="note"><span class="down">−0.3 pts</span></div></div>
-    <div class="stat"><div class="label">Open blockers</div><div class="value">2</div><div class="note">was 5</div></div>
-  </section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>This week</th><th class="num">Week 48</th><th class="num">Week 47</th><th class="num">Change</th></tr></thead>
+      <tbody>
+        <tr><td>Weekly active people</td><td class="num">412</td><td class="num">349</td><td class="num good">+18%</td></tr>
+        <tr><td>Mac share of sessions</td><td class="num">54%</td><td class="num">45%</td><td class="num flat">+9 pts</td></tr>
+        <tr><td>Crash-free sessions</td><td class="num">99.2%</td><td class="num">99.5%</td><td class="num bad">−0.3 pts</td></tr>
+        <tr><td>Open release blockers</td><td class="num">2</td><td class="num">5</td><td class="num good">−3</td></tr>
+      </tbody>
+    </table>
+  </div>
 
   <h2>What changed</h2>
   <ul>
@@ -68,7 +76,7 @@
   </ol>
 
   <footer class="sources">
-    Sources
+    <p>Sources</p>
     <ol><li>Tower activity export, 19–26 Nov.</li><li>Crash reports from Mac 135–137 and iPhone 121–123.</li></ol>
   </footer>
 </main>

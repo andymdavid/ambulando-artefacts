@@ -9,9 +9,12 @@
 <body>
 <main class="doc wide">
   <header class="title">
-    <p class="context">#operations · Cost model</p>
     <h1>Cloud agents: 12-month cost</h1>
-    <div class="meta"><span>Rick (agent)</span><span>Thu 26 Nov 2026</span></div>
+    <dl class="meta">
+      <div><dt>Channel</dt><dd>#operations</dd></div>
+      <div><dt>By</dt><dd>Rick (agent)</dd></div>
+      <div><dt>Updated</dt><dd>26 Nov 2026</dd></div>
+    </dl>
     <p class="unsaved">Adjust the assumptions to explore. Changes aren't saved.</p>
   </header>
 
@@ -28,11 +31,11 @@
     </section>
     <section>
       <h3 style="margin-top:0">Over 12 months</h3>
-      <div class="stats" style="grid-template-columns:1fr 1fr">
-        <div class="stat"><div class="label">Total</div><div class="value" id="total"></div></div>
-        <div class="stat"><div class="label">Month 12</div><div class="value" id="m12"></div></div>
-        <div class="stat"><div class="label">Agents by month 12</div><div class="value" id="a12"></div></div>
-        <div class="stat"><div class="label">Cost per agent-month</div><div class="value" id="per"></div></div>
+      <div class="stats" style="grid-template-columns:1fr 1fr;margin-top:var(--s3)">
+        <div class="stat"><div class="label">Total</div><div class="value" id="total"></div><div class="note">12 months</div></div>
+        <div class="stat"><div class="label">December</div><div class="value" id="m12"></div><div class="note" id="m12-note"></div></div>
+        <div class="stat"><div class="label">Agents by December</div><div class="value" id="a12"></div><div class="note" id="a12-note"></div></div>
+        <div class="stat"><div class="label">Per agent a month</div><div class="value" id="per"></div><div class="note">average</div></div>
       </div>
       <div class="callout note" id="note"></div>
     </section>
@@ -67,7 +70,9 @@
     $('f-runs').textContent = t.runs.toLocaleString('en-GB'); $('f-usage').textContent = gbp(t.usage);
     $('f-fee').textContent = gbp(t.fee); $('f-total').textContent = gbp(t.total);
     $('total').textContent = gbp(t.total); $('m12').textContent = gbp(rows[11].total);
-    $('a12').textContent = rows[11].a; $('per').textContent = gbp(t.total / agentMonths);
+    $('a12').textContent = rows[11].a;
+    $('m12-note').textContent = (rows[11].total / rows[0].total).toFixed(1) + '× January';
+    $('a12-note').textContent = 'from ' + rows[0].a; $('per').textContent = gbp(t.total / agentMonths);
     const share = t.fee / t.total;
     $('note').innerHTML = share > 0.25
       ? `<p class="head">The platform fee is ${Math.round(share * 100)}% of the year</p><p>At this scale the fixed fee dominates; usage pricing alone would be cheaper.</p>`
