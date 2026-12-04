@@ -70,7 +70,7 @@ But it means the brand alone won't make artefacts look un-generic: the distincti
   banned patterns, network references, size limit. Adapted from impeccable's rule list to our components.
 - **An assemble script** so agents never paste the 51KB kit by hand.
 - **One signature move** for the house style, used where it earns its place (impeccable: a world that shows up only
-  as a colour scheme hasn't found its move). To decide with Andy from mockups.
+  as a colour scheme hasn't found its move), chosen from mockups.
 - **Charts as inline SVG** from a small kit helper (line with baseline, bars, bullet graph against a target), since
   CDNs are blocked.
 - **Fix 0.1's flagged patterns** before any agent sees it.
