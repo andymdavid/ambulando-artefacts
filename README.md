@@ -1,7 +1,7 @@
 # Ambulando artefacts
 
-A house style for the HTML artefacts agents write into Ambulando threads: a CSS kit, a skill that tells agents how to
-use it, and templates for common jobs (reports, decision docs, dashboards, cost models, decks). Today each agent invents its own CSS, so
+A house style for the HTML artefacts agents write into Ambulando threads: a CSS kit, and a design skill that tells
+agents how to use it, with starters and specimens. The agent decides the content; the skill decides how it looks. Today each agent invents its own CSS, so
 artefacts look generic and inconsistent. This repo gives agents one kit to work from, and can become the default for
 cloud agents.
 
