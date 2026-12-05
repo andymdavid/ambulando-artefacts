@@ -10,7 +10,10 @@ Most of what an artefact says is numbers. Get them right before making them look
   take `"decimals"` for this).
 - **No value is a dash (—), never 0.** Zero means you measured nothing happened.
 - **Compact numbers truncate, never round up.** £17,879 is £17.8k, not £17.9k. The kit's charts already do this.
-- **Small bases.** Going from 1 to 0 is "was 1", not −100%. Say the count when it's under about 20.
+- **Small bases.** Going from 1 to 0 is "was 1", not −100%. Say the count when it's under about 20 ("3 of 8",
+  not 38%; share charts take `"counts": true`).
+- **Dates match their weekdays.** Check every "Tue 2 Dec" against a calendar; if the source's dates disagree, use
+  the dates and drop the weekdays.
 - **Partial periods.** Don't plot this month so far against whole months: it shows a drop that isn't there. Leave
   it out, mark it as a forecast (`"partial": true`), or compare to the same days last month.
 - **Say where numbers come from** in `.sources` at the end (export name and date, the person who gave them), and
@@ -42,15 +45,20 @@ take `"good": "down"` for the same reason. Red and green never carry meaning alo
 
 ## Which display
 
+Draw it when the comparison or the trend is the point; tabulate it when people need exact values to look up. Draw
+with position and length (lines, bars, columns): people read those accurately. Colour intensity is for grids only;
+angles and areas (pies, donuts) almost never.
+
 | To show | Use |
 |---|---|
-| A few figures compared with a baseline (a report) | A table: this period, last period, change |
-| Status figures at a glance (a dashboard, a tool) | `.stats`, each with its baseline in `.note` and an optional `.spark` |
-| Change over time | Line chart (`references/charts.md`) |
+| The headline figures (a weekly report, a dashboard, a cost model) | Figure tiles (`.stats.tiles`), each with its baseline; a `.delta` pill for the change; one accent tile at most |
+| Change over time | Line chart: two or three real series in colour, last year or the plan as grey dashed |
 | A value per period, with a limit | Columns with `flag` |
-| Categories ranked | Bars |
-| Parts of a whole | Share (never a pie) |
+| Categories, this period against the last | Paired bars (`items` with a previous value), the change coloured by `good` |
+| Categories ranked | Bars, `highlight` the one that matters |
+| Parts of a whole | Share (never a pie); `counts` for small groups |
 | Progress against a target | Bullet |
 | How one total became another | Waterfall |
 | A trend next to a number | Sparkline |
+| Exact values to look up, many columns, or status by item | Table (`.num`, `.tag`, sparklines in cells) |
 | A small proportion in a table row | `.bar` meter |

@@ -13,13 +13,14 @@ The checker catches most of these; avoid them in the draft.
 - **Small spaced capitals as labels.** Sentence case.
 - **Emoji as icons or bullets.**
 - **Items joined with " · "** in a line ("Nov 26 · #ops · Scout"). Use `<dl class="meta">` or separate lines.
-- **A row of big numbers as the opening move** of a report. A report compares in a table; big figures (`.stats`)
-  are for dashboards and tools, where the figures are the point.
+- **Big numbers with nothing to compare them to.** Figure tiles (`.stats.tiles`) are right when the figures are
+  the headline (a weekly report, a dashboard, a cost model); each carries its baseline. Two to four, not eight.
 - **Gradient text, glows, glassy cards, a shadow on every block.**
 - **Decorative numbering** (01 / 02 / 03) on things that aren't a sequence. Number steps only when order matters.
 - **Everything centred.** Text is left-aligned; only slide titles on statement slides may sit alone.
-- **A different card for everything.** Border, fill and radius mark one thing as separate. Most content sits on the
-  page with no box at all.
+- **Boxes around prose.** Panels frame a chart, a table or a group of figures on a data-heavy page; paragraphs and
+  lists sit on the page. Never a box inside a box.
+- **More than one of anything loud**: one accent tile, one ink callout, orange only on what needs attention.
 - **Fonts other than the kit's.** Geist for text, Geist Mono (the `kit-mono` build) for code, IDs and keys.
 
 ## The floor
@@ -35,8 +36,9 @@ The checker catches most of these; avoid them in the draft.
 - **Real content only.** No lorem ipsum, no "Lorem Corp", no invented figures presented as real. Sample data in a
   template or a mock-up is labelled as sample.
 
-## Restraint
+## Calm, not plain
 
-The house style is calm: type on a plain background, colour only where it means something. Ambition shows as
-precision: the right comparison, the number that matters set where the eye lands, nothing extra. When unsure,
-take something away.
+The house style is calm: colour only where it means something, one thing standing out at a time. But calm isn't
+bare. A page of tables and paragraphs reads as a spreadsheet; a page that draws its comparisons, frames its charts
+and sets its key figure large reads as designed. Ambition shows as the right chart, the number that matters where
+the eye lands, and nothing extra.

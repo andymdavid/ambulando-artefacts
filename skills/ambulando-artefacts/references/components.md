@@ -32,11 +32,27 @@ Meta holds the facts a reader needs to place the page: period, channel, author, 
 ## Callouts
 
 ```html
-<div class="callout note"><p class="head">Recommendation: pay per run</p><p>Why, in a sentence or two.</p></div>
+<div class="callout ink"><p class="head">Recommendation: pay per run</p><p>Why, in a sentence or two.</p></div>
 ```
 
-Tones: `note` (the recommendation, a key point), `ok`, `warn`, `risk`, or none. One or two a page; a callout is for
-the thing the reader must not miss.
+`ink` is the recommendation or decision: the one block that must be seen (one a page). Other tones: `note` (a key
+point), `ok`, `warn`, `risk` (something failing now), or none. One or two callouts a page.
+
+## Panels
+
+```html
+<body class="tinted">   <!-- optional: a grey page with white cards, for dashboards and data-heavy reports -->
+…
+<section class="panel">
+  <h2>Tickets by category</h2>
+  <p>Week 49 against week 48</p>      <!-- one line under the title, muted -->
+  <figure class="chart">…</figure>
+</section>
+<div class="panels"><section class="panel">…</section><section class="panel">…</section></div>   <!-- side by side, stacking when narrow -->
+```
+
+A panel frames one chart, one table or one group of figures. Prose and lists stay on the page. On a white page a
+panel is a light fill; on `body.tinted` it's a white card.
 
 ## Tables
 
@@ -56,17 +72,20 @@ the thing the reader must not miss.
 Tags: `<span class="tag ok">Healthy</span>`, `warn`, `risk`, `info`, `note`, or plain. Keep the words short and the
 same for the same state everywhere on the page.
 
-## Figures (dashboards and tools)
+## Figures
 
 ```html
-<div class="stats">
+<div class="stats tiles">
+  <div class="stat accent"><div class="label">Tickets opened</div><div class="value">318</div>
+    <div class="note"><span class="delta bad">+28%</span> on week 48 (249)</div></div>
   <div class="stat"><div class="label">Runs today</div><div class="value">2,184</div>
     <div class="note">1,960 by this time yesterday</div><span class="spark" data-values="40 22 96 210 260"></span></div>
 </div>
 ```
 
-Every figure has its baseline in `.note`; `.note.good` and `.note.bad` colour a change. Two to four figures; more
-belongs in a table. A report doesn't open with these.
+For the headline figures of a report, dashboard or cost model: two to four tiles, each with its baseline in
+`.note`. A `.delta` pill shows the change (`.good`, `.bad`, or plain for neutral). `accent` (lilac) marks the one
+figure that matters most, at most one. Without `tiles`, figures sit on the page with no cards.
 
 ## Controls (tools, cost models)
 

@@ -26,13 +26,14 @@ charts. Don't write your own CSS for anything the kit covers; that is how artefa
 
    | They need to | Write a | Start from |
    |---|---|---|
-   | Know what happened, with evidence | Report | `templates/report.html` |
+   | Know what happened, with evidence (and perhaps act on it) | Report | `templates/report.html` |
    | Make a choice | Decision doc | `templates/decision.html` |
    | See status at a glance | Dashboard | `templates/dashboard.html` |
    | Explore what-ifs on costs or plans | Cost model | `templates/cost-model.html` |
    | Follow a talk, or a short story told in steps | Deck | `templates/presentation.html` |
 
-   None fits? Use the report's structure. A plain answer in the thread is often better than an artefact: write one
+   A report can end with one recommendation (`.callout.ink`) and a short list of what you need from the reader;
+   use a decision doc when the choice is the point. None fits? Use the report's structure. A plain answer in the thread is often better than an artefact: write one
    only when the content has structure (tables, charts, sections) or will be referred back to.
 2. **Copy the template** to a draft and replace all of its content. Keep its structure where it fits, and remove
    sections you have nothing real for. Templates are examples, not forms: every number, name and sentence in them is
@@ -51,13 +52,15 @@ charts. Don't write your own CSS for anything the kit covers; that is how artefa
 
    This puts in the kit (about 65KB, the font included) and the chart script when the page has charts. Never paste
    the kit by hand, and assemble from the draft, not from an assembled page.
-5. **Check, then save.**
+5. **Check, look, then save.**
 
    ```
-   python3 <skill>/scripts/check.py artefact.html
+   python3 <skill>/scripts/check.py artefact.html --shots shots/
    ```
 
-   It renders the page at 420 and 980px, light and dark, and lists what to fix. **Blocking** findings (something
+   It renders the page at 420 and 980px, light and dark, lists what to fix, and saves screenshots. **Open and look
+   at every screenshot**: the checker catches mistakes, not whether the page reads well or the eye lands on the
+   point. Fix what you see. **Blocking** findings (something
    loaded from a URL, a file over 5MB) must be fixed. **Warnings** are craft problems: fix them in the draft,
    assemble and check again. After two rounds, save anyway and say in the thread what's left; the person always
    gets the artefact. If the check can't render (no browser), it says so and runs text checks only.
@@ -67,7 +70,10 @@ charts. Don't write your own CSS for anything the kit covers; that is how artefa
 
 - **The point first.** The title says what the page is about; the lede says what it found or recommends, in one or
   two sentences with the key numbers.
+- **Show it.** When a comparison or a trend is the point, draw it: a chart is read at a glance, a table is read cell
+  by cell. Tables are for looking up exact values and for detail.
 - **Every number answers "compared to what?"** Last week, the target, the budget, the plan.
-- **One idea per section, one point per slide.** Cut what doesn't serve the reader's job.
-- **Quiet by default.** Colour marks meaning (good, bad, needs attention), not decoration. Most of the page is
-  type on the background.
+- **One thing stands out.** The figure that matters most (an accent tile), the recommendation (an ink callout), the
+  bar that needs attention (orange). One each per page; everything else stays calm.
+- **Calm, not plain.** Lilac data, white or tinted panels framing charts and tables on data-heavy pages, colour
+  only where it means something.

@@ -50,12 +50,15 @@ Layouts inside a slide (pick by the point's shape):
 ```
 
 `--v` is the block's share of the largest value (0 to 1). `.lead` is the one that matters (ink); `.short` puts the
-value beside a block too narrow to hold it (under about 0.3). Add `.bottom` to any block to push it to the foot of
+value beside a block too narrow to hold it. Values are short: `14%`, `£18k`, `41 s`, about six characters at
+most. A block under about 0.4 needs `.short`; for "3 of 8" style values, or longer, use `.stats` instead. Add `.bottom` to any block to push it to the foot of
 the slide.
 
 ## Rhythm and variety
 
-- Start with a cover; end with the ask or the conclusion, often on ink.
+- Start with a cover: the deck's subject in the `.run` line (the meeting and date), the title, and a `.sub` line.
+  The author can go in the cover's `.run` too. No notes on the cover.
+- End with the ask or the conclusion, often on ink. Open questions or risks, if any, get their own slide before it.
 - No more than three paper slides in a row: break a long run with an ink statement or section slide.
 - Don't use the same layout three slides running. A six-slide deck uses at least four layouts.
 - Slide titles sit in the same place on every content slide (the template does this).

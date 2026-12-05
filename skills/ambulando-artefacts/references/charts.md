@@ -16,14 +16,16 @@ shows and against what. Add `"summary"` (one sentence with the numbers) for scre
 
 ## Choosing
 
-One chart answers one question. If there's no comparison (a target, a previous period, another series), ask whether
-a sentence would do. Five or fewer numbers often read better in a table.
+One chart answers one question, and its heading or caption says the answer ("Login tickets nearly tripled").
+Chart a comparison or a trend whenever it's the point of the section; keep tables for exact values and detail. A
+weekly report usually has two or three charts. On a data-heavy page, frame each chart in a `.panel` with a short
+title (`h2`) and a one-line subtitle.
 
 | Question | Type |
 |---|---|
-| How has it changed over time? | `line` |
+| How has it changed over time? Two or three things over time? | `line` |
 | How much in each period, and which broke a limit? | `columns` |
-| Which categories are biggest? | `bars` |
+| Which categories are biggest? How did each change since last time? | `bars` (paired) |
 | How does a whole split? | `share` |
 | Are we on track against a target? | `bullet` |
 | How did we get from one total to another? | `waterfall` |
@@ -33,21 +35,27 @@ a sentence would do. Five or fewer numbers often read better in a table.
 
 All take `"format": {"prefix": "£", "suffix": "%", "decimals": 0}` for values, and `"summary"`.
 
-**line**: `"labels"` (x, in time order), `"series": [{"name", "values"}]`. A series with `"compare": true` is grey
-and dashed (last year, the plan). `"partial": true` dashes the last segment, for a forecast or a period in
+**line**: `"labels"` (x, in time order), `"series": [{"name", "values"}]`. Up to three real series (opened and
+closed, Mac and iPhone) each take a colour and get their latest value labelled; one series gets a faint area under
+it. A series with `"compare": true` is grey and dashed: a baseline (last year, the plan), not a second measure. `"partial": true` dashes the last segment, for a forecast or a period in
 progress. `"target"` and `"targetLabel"` draw a level line. `"zero": false` lets the axis start above zero; use it
 only when small changes matter and zero is meaningless (a temperature, an index). The latest value is labelled.
 
 **columns**: `"labels"`, `"values"`, always from zero. `"target"` + `"targetLabel"` draw a limit; `"flag": "above"`
-or `"below"` colours only the columns on the wrong side of it and quiets the rest. Or `"highlight": index` for one
-column.
+or `"below"` turns the columns on the wrong side of it orange. Or `"highlight": index` makes one column solid (this
+month, the selected one) and the rest pale. The flagged or highlighted columns are labelled with their values (else
+the last); `"values": "all"` labels every column that has room.
 
 **bars**: `"items": [["Label", value], …]`, ranked longest first (`"sort": false` keeps your order, for ordinal
-categories like age bands). `"highlight": "Label"` picks one out.
+categories like age bands). `"highlight": "Label"` makes one solid; `"flag": "Label"` (or a list) turns one orange
+because it needs attention. **Paired**: `[["Label", value, previous], …]` with `"name": "Week 49"` and
+`"compareName": "Week 48"` draws the earlier value as a thin grey bar and shows the change; `"good": "up"` or
+`"down"` colours the change by meaning.
 
 **share**: `"parts": [["Name", value], …]` in a meaningful order, largest or most important first. `"rows": [{"label",
-"parts"}]` compares splits (same part names in each row). `"highlight": "Name"` picks one part out; `"decimals"` sets
-places in the shares. Up to five parts; group the rest as "Other".
+"parts"}]` compares splits (same part names in each row). `"highlight": "Name"` picks one part out (violet); `"flag": "Name"`
+marks one that needs attention (orange); `"decimals"` sets places in the shares; `"counts": true` shows counts
+instead of percentages, for small groups. Up to five parts; group the rest as "Other".
 
 **bullet**: `"items": [{"label", "value", "target", "bands": [poor, fair], "max", "format"}]`. Bands are the
 thresholds below which a value is poor, then fair.
@@ -58,6 +66,10 @@ thresholds below which a value is poor, then fair.
 **sparkline**: `<span class="spark" data-values="12 15 14 18 21"></span>`, in a table cell or inside a `.stat`. No
 axes, so the number next to it must say the value. Heights aren't comparable between sparklines.
 
+## On slides
+
+Charts scale with the slide's type. Keep them simple: one series or a few bars, a heading that states the finding.
+
 ## Updating
 
 Pages that change their data (sliders, scenario switches) rewrite the JSON and call
@@ -66,8 +78,8 @@ Pages that change their data (sliders, scenario switches) rewrite the JSON and c
 ## Rules
 
 - Columns and bars start at zero. Totals in a waterfall start at zero.
-- Colour marks meaning: the one thing that needs attention (flag, highlight), or good and bad changes. Everything
-  else stays the default colour.
+- Colour marks meaning: violet for the one that matters (highlight), orange for what needs attention (flag), the
+  change coloured by whether it's good news. Everything else stays lilac.
 - Label directly (the latest value, the target) rather than with a legend when you can.
 - Don't plot a period in progress as if it were complete (`references/numbers.md`).
 - A chart that can't be drawn says so in place, and the checker reports it.
