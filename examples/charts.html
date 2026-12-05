@@ -250,7 +250,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 }
 .slide .versus .row.lead .block { background: var(--fg); color: var(--bg); }
 .slide .versus .name { font-size: 30px; font-weight: 500; white-space: nowrap; }
-.slide .versus .value { font-size: 120px; line-height: 0.9; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.slide .versus .value { font-size: 120px; line-height: 0.9; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .slide .versus .row.short .block { justify-content: flex-start; }
 .slide .versus .row.short .value { padding: 20px 24px; color: var(--fg); }   /* too narrow to hold it: set beside */
 .slide .versus + .note, .slide .chart + .note { font-size: 24px; color: var(--muted); margin-top: 24px; }
@@ -312,6 +312,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
   .slide .notes { display: block; margin-top: var(--s4); font-size: 14px; line-height: 1.5; color: var(--muted); }
   .slide .notes::before { content: 'Notes'; display: block; font-weight: 500; color: var(--fg-2); }
   .slide.ink .notes::before { color: var(--paper-on-ink); }
+  .slide.cover .notes, .slide.cover .notes::before { color: var(--ink); }
   .slide :is(h2, .statement) + .bottom { margin-top: var(--s3); }
   .slide.ink .notes { color: var(--muted-on-ink); }
 }
