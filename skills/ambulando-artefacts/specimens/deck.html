@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deck layouts</title>
+<style>/*@kit*/</style>
+<style>
+  /* Your own visual on a slide: one row per place, in slide pixels, with a narrow-view version. */
+  .zones { display: grid; grid-template-columns: 220px 1fr; gap: 28px 40px; align-items: center; font-size: 32px; }
+  .zones .track { position: relative; height: 64px; background: var(--fill); border-radius: 8px; }
+  .zones .mark { position: absolute; top: 0; bottom: 0; width: 8px; border-radius: 4px; background: var(--attn); }
+  .zones .ok { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: var(--data-soft); }
+  .zones .axis { grid-column: 2; display: flex; justify-content: space-between; color: var(--muted); font-size: 26px; }
+  @media (max-width: 640px) { .zones { grid-template-columns: 5em 1fr; gap: 8px 12px; font-size: 14px; } .zones .track { height: 24px; } .zones .axis { font-size: 12px; } }
+</style>
+</head>
+<body>
+<div class="deck">
+  <div class="stage">
+    <section class="slide cover">
+      <div class="run"><span>Cover: .slide.cover</span><span>Kit 0.3</span></div>
+      <div>
+        <h1>Deck layouts</h1>
+        <p class="sub">Every slide layout in the kit. The content is sample text.</p>
+      </div>
+    </section>
+
+    <section class="slide ink">
+      <div class="run"><span>Ink ground: .slide.ink</span><span>2</span></div>
+      <p class="statement">A statement, set large on the ink ground.</p>
+      <p class="bottom">A line at the foot of the slide (.bottom).</p>
+    </section>
+
+    <section class="slide">
+      <div class="run"><span>Split: a big number beside a chart</span><span>3</span></div>
+      <h2>Two columns that fill the stage</h2>
+      <div class="split">
+        <div><p class="big-number attn">14.7<span class="unit">h</span></p><p>A big number, with a line under it. Orange because it is the problem.</p></div>
+        <figure class="chart">
+          <script type="application/json">{"type": "bars", "items": [["Planned", 10], ["Actual", 14.7]], "sort": false, "flag": "Actual", "format": {"suffix": " h", "decimals": 1}}</script>
+          <figcaption>A chart in the second column</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="run"><span>Dots: one per person</span><span>4</span></div>
+      <h2>Small counts, seen rather than computed</h2>
+      <figure class="chart">
+        <script type="application/json">{"type": "dots", "rows": [{"label": "First question", "parts": [["Agree", 3], ["Disagree", 5]]}, {"label": "Second question", "parts": [["Agree", 7], ["Unsure", 1]]}]}</script>
+        <figcaption>Eight answers to each question</figcaption>
+      </figure>
+    </section>
+
+    <section class="slide">
+      <div class="run"><span>Versus: proportional blocks</span><span>5</span></div>
+      <h2>Values as blocks sized to scale</h2>
+      <div class="versus">
+        <div class="row lead"><div class="block" style="--v:1"><span class="name">The larger</span><span class="value">110</span></div></div>
+        <div class="row"><div class="block" style="--v:.68"><span class="name">The smaller</span><span class="value">75</span></div></div>
+      </div>
+      <p class="note">A note on what the values are.</p>
+    </section>
+
+    <section class="slide">
+      <div class="run"><span>Points</span><span>6</span></div>
+      <h2>Two to four items side by side</h2>
+      <div class="points bottom">
+        <div><h3>First</h3><p>A line or two about it.</p></div>
+        <div><h3>Second</h3><p>A line or two about it.</p></div>
+        <div><h3>Third</h3><p>A line or two about it.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="run"><span>Your own visual</span><span>7</span></div>
+      <h2>A visual made for the point, from the tokens</h2>
+      <div class="split wide-right">
+        <p>When nothing in the kit fits, build it in HTML or SVG with the kit's tokens and type. This one is a few lines of CSS.</p>
+        <div class="zones">
+          <span>Berlin</span><div class="track"><span class="ok" style="left:25%;width:75%"></span><span class="mark" style="left:25%"></span></div>
+          <span>Lisbon</span><div class="track"><span class="ok" style="left:50%;width:50%"></span><span class="mark" style="left:25%"></span></div>
+          <div class="axis"><span>08:00</span><span>10:00</span><span>12:00</span></div>
+        </div>
+      </div>
+      <aside class="notes">Speaker notes show here in the reading view.</aside>
+    </section>
+  </div>
+  <nav class="nav" aria-label="Slides">
+    <button class="btn" id="prev" aria-label="Previous slide">←</button>
+    <span id="count"></span>
+    <button class="btn" id="next" aria-label="Next slide">→</button>
+  </nav>
+</div>
+<script>
+  const stage = document.querySelector('.stage'), slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  const fit = () => stage.style.setProperty('--scale', Math.min(stage.clientWidth / 1920, stage.clientHeight / 1080) * 0.94);
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('current', k === i));
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('prev').disabled = i === 0;
+    document.getElementById('next').disabled = i === slides.length - 1;
+  }
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+  });
+  new ResizeObserver(fit).observe(stage); fit(); show(0);
+</script>
+</body>
+</html>

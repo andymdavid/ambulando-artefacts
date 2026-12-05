@@ -1,79 +1,52 @@
 ---
 name: ambulando-artefacts
-description: Write HTML artefacts for Ambulando threads (reports, decision docs, dashboards, cost models, slide decks) in the Ambulando house style, using its kit, templates and checker. Use whenever you are about to save an HTML file to an Ambulando channel or thread.
+description: Design HTML artefacts for Ambulando threads (pages, data reports, dashboards, tools, slide decks) in the Ambulando house style, using its visual system, components, charts and checker. Use whenever you are about to save an HTML file to an Ambulando channel or thread.
 ---
 
 # Ambulando artefacts
 
-An artefact is one self-contained HTML page saved to a channel as a File. Ambulando shows it unchanged in a
-sandboxed web view, in light or dark mode, in a narrow panel (about 420px) or full window. People read it on Mac,
-iPhone and the web.
+This skill is about how an artefact looks, not what it says. You decide the content, its structure and its order.
+The skill gives you a visual system to build it in, so that whatever you write looks designed and looks like
+Ambulando: type, colour, spacing, components, charts, slide layouts, and a checker that renders the result.
 
-You write the content and choose the structure. The kit supplies the look: type, colour, spacing, components and
-charts. Don't write your own CSS for anything the kit covers; that is how artefacts end up looking generic.
+An artefact is one self-contained HTML page saved to a channel as a File. Ambulando shows it in a sandboxed web
+view, light or dark, in a narrow panel (about 420px) or a full window, on Mac, iPhone and the web.
 
 ## The sandbox
 
-- **No network.** No web fonts, CDNs, remote images, `fetch` or links that load anything. Images are `data:` URLs.
-- **Scripts run; nothing is saved.** Sliders and slide navigation work. Edits are lost on close, forms don't
-  submit, storage is empty. If the page invites changes, say so (`<p class="unsaved">`).
-- **Light and dark.** The kit handles both. Never set a colour by hex; use the kit's classes.
+- **No network.** No web fonts, CDNs, remote images or `fetch`. Images are `data:` URLs.
+- **Scripts run; nothing is saved.** Edits are lost on close, forms don't submit, storage is empty.
+- **Light and dark.** The kit handles both; your own CSS does too if it uses the kit's tokens.
 
 ## Steps
 
-1. **Decide the job.** Who reads it, what they should know or do after, and whether it is read alone or presented.
-   Pick the type:
+1. **Write the content** however the job needs it.
+2. **Pick the form** and start from its starter:
 
-   | They need to | Write a | Start from |
+   | Form | For | Starter |
    |---|---|---|
-   | Know what happened, with evidence (and perhaps act on it) | Report | `templates/report.html` |
-   | Make a choice | Decision doc | `templates/decision.html` |
-   | See status at a glance | Dashboard | `templates/dashboard.html` |
-   | Explore what-ifs on costs or plans | Cost model | `templates/cost-model.html` |
-   | Follow a talk, or a short story told in steps | Deck | `templates/presentation.html` |
+   | Page | anything mostly read: text, tables, a few charts | `starters/page.html` |
+   | Data page | many figures and charts: a grey page with white panels | `starters/page.html` with `<body class="tinted">` |
+   | Tool | inputs that recalculate: sliders, switches | `starters/page.html` plus a script (see `references/components.md`) |
+   | Deck | slides on a fixed stage, presented or read | `starters/deck.html` |
 
-   A report can end with one recommendation (`.callout.ink`) and a short list of what you need from the reader;
-   use a decision doc when the choice is the point. None fits? Use the report's structure. A plain answer in the thread is often better than an artefact: write one
-   only when the content has structure (tables, charts, sections) or will be referred back to.
-2. **Copy the template** to a draft and replace all of its content. Keep its structure where it fits, and remove
-   sections you have nothing real for. Templates are examples, not forms: every number, name and sentence in them is
-   sample content.
-3. **Read the references the page needs**, before writing:
-   - always: `references/craft.md` (what makes a page look generated, and the floor everyone keeps) and
-     `references/numbers.md` (figures, units, comparisons, honesty)
-   - `references/components.md` for the kit's classes, `references/charts.md` for any chart,
-     `references/decks.md` for a deck, `references/copy.md` for headings, labels and summaries
-4. **Assemble.** The draft has an empty kit block, `<style>/*@kit*/</style>` in `<head>` (or `/*@kit-mono*/` when
-   it shows code, IDs or keys). Then:
-
-   ```
-   python3 <skill>/scripts/assemble.py draft.html artefact.html
-   ```
-
-   This puts in the kit (about 65KB, the font included) and the chart script when the page has charts. Never paste
-   the kit by hand, and assemble from the draft, not from an assembled page.
-5. **Check, look, then save.**
+3. **Build it from the kit.** `references/system.md` (tokens, type, your own CSS), `references/components.md`,
+   `references/charts.md`, `references/decks.md` for a deck. `specimens/` shows every component rendered: open
+   `specimens/page.html`, `specimens/deck.html` and `specimens/charts.html` to see what's available.
+4. **Make your own visuals when the kit doesn't have one.** A timeline, a diagram, a map of who's where, a
+   before-and-after: build it in HTML/CSS or inline SVG with the kit's tokens and type (`references/system.md`).
+   A visual made for the point usually beats a generic one.
+5. **Avoid the generated look** (`references/craft.md`): it lists the visual tells and the floor every page keeps.
+6. **Assemble.** The draft has an empty kit block, `<style>/*@kit*/</style>` in `<head>` (or `/*@kit-mono*/` to
+   include Geist Mono for code, IDs and keys). Then `python3 <skill>/scripts/assemble.py draft.html artefact.html`.
+   It adds the kit (about 65KB, the font included) and the chart script when needed. Never paste the kit by hand.
+7. **Check, look, then save.**
 
    ```
    python3 <skill>/scripts/check.py artefact.html --shots shots/
    ```
 
-   It renders the page at 420 and 980px, light and dark, lists what to fix, and saves screenshots. **Open and look
-   at every screenshot**: the checker catches mistakes, not whether the page reads well or the eye lands on the
-   point. Fix what you see. The top of `scripts/check.py` lists what it checks and what it can't. **Blocking** findings (something
-   loaded from a URL, a file over 5MB) must be fixed. **Warnings** are craft problems: fix them in the draft,
-   assemble and check again. After two rounds, save anyway and say in the thread what's left; the person always
-   gets the artefact. If the check can't render (no browser), it says so and runs text checks only.
-6. **Post it** with one line in the thread saying what it is and the one thing to look at.
-
-## What good looks like
-
-- **The point first.** The title says what the page is about; the lede says what it found or recommends, in one or
-  two sentences with the key numbers.
-- **Show it.** When a comparison or a trend is the point, draw it: a chart is read at a glance, a table is read cell
-  by cell. Tables are for looking up exact values and for detail.
-- **Every number answers "compared to what?"** Last week, the target, the budget, the plan.
-- **One thing stands out.** The figure that matters most (an accent tile), the recommendation (an ink callout), the
-  bar that needs attention (orange). One each per page; everything else stays calm.
-- **Calm, not plain.** Lilac data, white or tinted panels framing charts and tables on data-heavy pages, colour
-  only where it means something.
+   It renders the page at 420 and 980px, light and dark, lists problems, and saves screenshots. **Look at every
+   screenshot**: the checks catch mistakes, not whether it looks good. **Blocking** findings (something loaded from a
+   URL, a file over 5MB) must be fixed. Fix warnings and what you see in the draft, assemble and check again. After two
+   rounds, save anyway; the person always gets the artefact. The top of `scripts/check.py` lists what it checks.

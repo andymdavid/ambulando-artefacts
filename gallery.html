@@ -35,9 +35,9 @@
   <figure><figcaption>Full window · 980pt</figcaption><iframe class="full" title="Full width"></iframe></figure>
 </main>
 <script>
-  const examples = { report: 'Report', decision: 'Decision', dashboard: 'Dashboard', presentation: 'Presentation', 'cost-model': 'Cost model', charts: 'Charts' };
+  const examples = { 'specimen-page': 'Page components', 'specimen-deck': 'Deck layouts', charts: 'Charts', report: 'Report', decision: 'Decision', dashboard: 'Dashboard', presentation: 'Presentation', 'cost-model': 'Cost model' };
   const frames = [...document.querySelectorAll('iframe')];
-  let current = location.hash.slice(1) in examples ? location.hash.slice(1) : 'report';
+  let current = location.hash.slice(1) in examples ? location.hash.slice(1) : 'specimen-page';
   let theme = '';   // '' follows the system appearance, as the app's web view does
   const applyTheme = f => { try { const root = f.contentDocument.documentElement; theme ? root.dataset.theme = theme : delete root.dataset.theme; } catch (e) {} };
   frames.forEach(f => f.addEventListener('load', () => applyTheme(f)));

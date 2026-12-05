@@ -25,7 +25,7 @@
     --bg: #0F1011; --surface: #141516; --fill: #191A1B; --raised: #1C1C1F;
     --fg: #F7F8F8; --fg-2: #D0D6E0; --muted: #8A8F98; --faint: #62666D;
     --border: #23252A; --border-strong: #34343A;
-    --primary: #7C6AE6; --accent-bg: #24203A; --accent-fg: #C6BBFF; --link: #C6BBFF;
+    --primary: #6E56CF; --accent-bg: #24203A; --accent-fg: #C6BBFF; --link: #C6BBFF;
     --ok: #A4D1B5; --ok-bg: #203D2C; --warn: #FF9F7A; --warn-bg: #3D2016; --attn: #FE7141;
     --risk: #FCA59D; --risk-bg: #411710; --info: #ADD2F0; --info-bg: #20384C;
     --data: #B79AF7; --data-soft: #3A3360; --data-line: #CDABFE; --line-2: #6FB8C5; --line-3: #9CC08D;
@@ -38,7 +38,7 @@
   --bg: #0F1011; --surface: #141516; --fill: #191A1B; --raised: #1C1C1F;
   --fg: #F7F8F8; --fg-2: #D0D6E0; --muted: #8A8F98; --faint: #62666D;
   --border: #23252A; --border-strong: #34343A;
-  --primary: #7C6AE6; --accent-bg: #24203A; --accent-fg: #C6BBFF; --link: #C6BBFF;
+  --primary: #6E56CF; --accent-bg: #24203A; --accent-fg: #C6BBFF; --link: #C6BBFF;
   --ok: #A4D1B5; --ok-bg: #203D2C; --warn: #FF9F7A; --warn-bg: #3D2016; --attn: #FE7141;
   --risk: #FCA59D; --risk-bg: #411710; --info: #ADD2F0; --info-bg: #20384C;
   --data: #B79AF7; --data-soft: #3A3360; --data-line: #CDABFE; --line-2: #6FB8C5; --line-3: #9CC08D;
@@ -324,7 +324,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 .slide .split > * { min-width: 0; margin-top: 0; } .slide .split .chart { margin-top: 0; }
 /* A big number on a slide: the figure, a unit, and a line under it. Orange (.attn) only when it's the problem. */
 .slide .big-number { font-size: 240px; line-height: 0.9; font-weight: 500; letter-spacing: -0.05em; color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.slide .big-number.attn { color: var(--attn); } .slide .big-number .unit { font-size: 0.4em; letter-spacing: -0.02em; margin-left: 0.08em; }
+.slide .big-number.attn { color: var(--warn); }   /* orange as text: the readable shade */ .slide .big-number .unit { font-size: 0.4em; letter-spacing: -0.02em; margin-left: 0.08em; }
 .slide .big-number + p { margin-top: 32px; }
 /* Charts on a slide: larger type and a taller plot. */
 .slide .chart { --chart-height: 520; margin-top: 48px; }
@@ -332,6 +332,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 .slide .chart-svg .value, .slide .chart-svg .end, .slide .chart-svg .tip { font-size: 26px; }
 .slide .chart-svg .series { stroke-width: 4; } .slide .chart-svg .grid, .slide .chart-svg .zero { stroke-width: 2; }
 .slide .chart-key { font-size: 24px; } .slide figcaption { font-size: 24px; margin-top: 16px; }
+.slide .chart-key.parts span::before { width: 20px; height: 20px; border-radius: 4px; vertical-align: -3px; margin-right: 10px; }
 
 .slide .bottom, .slide :is(h2, .statement) + .bottom { margin-top: auto; }   /* sends a block to the foot of the slide; after the components it overrides */
 .slide .notes { display: none; }   /* speaker notes: hidden on the stage, shown in the reading view */

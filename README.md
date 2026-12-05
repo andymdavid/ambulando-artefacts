@@ -28,12 +28,13 @@ font-src data:; connect-src 'none'; media-src data: blob:; frame-src 'none'; for
 fonts/      Geist and Geist Mono variable fonts (SIL OFL 1.1, fonts/Geist-OFL.txt)
 kit/        build.py and its generated, paste-ready CSS
 skills/     the agent skill, self-contained:
-              SKILL.md     steps, and which template and references to use for each kind of artefact
-              references/  craft, numbers, copy, components, charts, decks (read when the page needs them)
-              templates/   drafts to start from (copied from examples/src by build.py)
+              SKILL.md     a design skill: how artefacts look, never what they say
+              references/  system (tokens, type, own CSS), components, charts, decks, craft
+              starters/    skeletons to start from: a page, a deck
+              specimens/   every component and layout rendered (copied from examples/src by build.py)
               kit/         its own copy of the kit and chart script
               scripts/     assemble.py puts the kit into a draft; check.py checks before saving (see below)
-examples/   src/ holds the drafts; build.py assembles them here for review in gallery.html
+examples/   src/ holds the specimens and sample artefacts; build.py assembles them here for gallery.html
 ```
 
 ## Fonts

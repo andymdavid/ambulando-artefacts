@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deck title</title>
+<style>/*@kit*/</style>
+<!-- Your own CSS, if any, goes in a second <style> block, using the kit's tokens (references/system.md). -->
+</head>
+<body>
+<div class="deck">
+  <div class="stage">
+    <section class="slide cover">
+      <div class="run"><span>Context</span><span>Date</span></div>
+      <div>
+        <h1>Title</h1>
+        <p class="sub">One line under the title.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="run"><span>Section</span><span>2</span></div>
+      <h2>Slide title</h2>
+      <!-- A layout from references/decks.md: .statement, .split, .big-number, .versus, .points, .stats, a chart, a list. -->
+      <aside class="notes">Speaker notes, if any.</aside>
+    </section>
+  </div>
+  <nav class="nav" aria-label="Slides">
+    <button class="btn" id="prev" aria-label="Previous slide">←</button>
+    <span id="count"></span>
+    <button class="btn" id="next" aria-label="Next slide">→</button>
+  </nav>
+</div>
+<script>
+  const stage = document.querySelector('.stage'), slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  const fit = () => stage.style.setProperty('--scale', Math.min(stage.clientWidth / 1920, stage.clientHeight / 1080) * 0.94);
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('current', k === i));
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('prev').disabled = i === 0;
+    document.getElementById('next').disabled = i === slides.length - 1;
+  }
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+  });
+  new ResizeObserver(fit).observe(stage); fit(); show(0);
+</script>
+</body>
+</html>

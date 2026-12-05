@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / 'fonts'
 KIT = ROOT / 'kit'
 EXAMPLES = ROOT / 'examples'
-TEMPLATES = ('report', 'decision', 'dashboard', 'cost-model', 'presentation')   # charts.html is a reference page
+SPECIMENS = {'specimen-page.html': 'page.html', 'specimen-deck.html': 'deck.html', 'charts.html': 'charts.html'}
 
 # The policy Ambulando puts on every HTML artefact (ToolboxViews.swift), so previews behave as in the app.
 CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; "
@@ -77,11 +77,11 @@ def main() -> None:
     skill_kit.mkdir(parents=True, exist_ok=True)
     for name in ('kit.css', 'kit-mono.css', 'charts.js'):
         (skill_kit / name).write_text((KIT / name).read_text())
-    # Templates are the example drafts (unassembled): agents copy one and replace its content.
-    templates = ROOT / 'skills' / 'ambulando-artefacts' / 'templates'
-    templates.mkdir(exist_ok=True)
-    for name in TEMPLATES:
-        (templates / f'{name}.html').write_text((EXAMPLES / 'src' / f'{name}.html').read_text())
+    # Specimens are drafts (unassembled) that show every component; agents look at them, then start from a starter.
+    specimens = ROOT / 'skills' / 'ambulando-artefacts' / 'specimens'
+    specimens.mkdir(exist_ok=True)
+    for src, name in SPECIMENS.items():
+        (specimens / name).write_text((EXAMPLES / 'src' / src).read_text())
     assemble_examples()
     for file, before, after in sizes:
         print(f'{file}: {before / 1024:.0f}KB -> {after / 1024:.0f}KB subset, {after * 4 / 3 / 1024:.0f}KB embedded')

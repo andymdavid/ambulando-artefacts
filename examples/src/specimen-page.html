@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page components</title>
+<style>/*@kit*/</style>
+<style>
+  /* Your own visual, built from the kit's tokens: a simple timeline. */
+  .timeline { display: grid; grid-template-columns: 7em 1fr; gap: var(--s2) var(--s4); align-items: center; font-size: 14px; margin-top: var(--s4); }
+  .timeline .track { position: relative; height: 24px; background: var(--fill); border-radius: 4px; }
+  .timeline .span { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--data); }
+  .timeline .span.now { background: var(--data-line); }
+  .timeline .axis { grid-column: 2; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<main class="doc">
+  <header class="title">
+    <h1>Page components</h1>
+    <dl class="meta">
+      <div><dt>Kit</dt><dd>0.3</dd></div>
+      <div><dt>Form</dt><dd>Page</dd></div>
+    </dl>
+    <p class="lede">Every component on a page, rendered. The content is sample text; what goes in an artefact, and in what order, is up to its author.</p>
+  </header>
+
+  <h2>Figures</h2>
+  <p>Two to four figures as tiles; one may be the accent. A pill shows the change; a sparkline sits underneath.</p>
+  <div class="stats tiles">
+    <div class="stat accent"><div class="label">Accent tile</div><div class="value">818</div><div class="note"><span class="delta good">+16%</span> on last month</div><span class="spark" data-values="410 455 520 610 702 818"></span></div>
+    <div class="stat"><div class="label">Tile</div><div class="value">81%</div><div class="note"><span class="delta good">+3 pts</span> on last month</div></div>
+    <div class="stat"><div class="label">Tile</div><div class="value">5.9 h</div><div class="note"><span class="delta bad">+2.3 h</span> on last week</div></div>
+  </div>
+
+  <h2>Callouts</h2>
+  <div class="callout ink"><p class="head">Ink block</p><p>The one block on a page that must be seen.</p></div>
+  <div class="callout note"><p class="head">Note</p><p>A lilac tint for a point worth setting apart.</p></div>
+  <div class="callout risk"><p class="head">Risk</p><p>Something failing now. Also <code>ok</code> and <code>warn</code>.</p></div>
+
+  <h2>Panel</h2>
+  <section class="panel">
+    <h2>A panel title</h2>
+    <p>One line under it</p>
+    <figure class="chart">
+      <script type="application/json">{"type": "columns", "labels": ["Jun","Jul","Aug","Sep","Oct","Nov"], "values": [38,41,47,52,61,74], "highlight": 5}</script>
+      <figcaption>A chart framed by a panel</figcaption>
+    </figure>
+  </section>
+
+  <h2>Cards</h2>
+  <p>Items that each need a title and a few lines. An ordered list numbers them.</p>
+  <ol class="cards">
+    <li><h3>First card</h3><p>A few lines of text about this item.</p><p class="aside">A muted closing line.</p></li>
+    <li><h3>Second card</h3><p>A few lines of text about this item.</p></li>
+  </ol>
+
+  <h2>Table</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Item</th><th>Status</th><th class="num">Value</th><th class="num">Change</th><th>Trend</th><th>Share</th></tr></thead>
+      <tbody>
+        <tr><td>First</td><td><span class="tag ok">Healthy</span></td><td class="num">1,284</td><td class="num good">+6%</td><td><span class="spark" data-values="820 880 940 1010 1150 1284"></span></td><td><span class="bar" style="--v:.71"></span></td></tr>
+        <tr><td>Second</td><td><span class="tag warn">Slow</span></td><td class="num">612</td><td class="num bad">−1%</td><td><span class="spark" data-values="700 680 660 650 630 612"></span></td><td><span class="bar" style="--v:.34"></span></td></tr>
+        <tr><td>Third</td><td><span class="tag risk">Failing</span></td><td class="num">—</td><td class="num flat">—</td><td></td><td><span class="bar" style="--v:0"></span></td></tr>
+      </tbody>
+      <tfoot><tr><td>Total</td><td></td><td class="num">1,896</td><td></td><td></td><td></td></tr></tfoot>
+    </table>
+  </div>
+
+  <h2>Your own visual</h2>
+  <p>When the kit has nothing that fits, build it with the tokens. This timeline is a few lines of CSS in the page.</p>
+  <div class="timeline">
+    <span>Research</span><div class="track"><span class="span" style="left:0;width:40%"></span></div>
+    <span>Build</span><div class="track"><span class="span" style="left:30%;width:45%"></span></div>
+    <span>Trial</span><div class="track"><span class="span now" style="left:70%;width:30%"></span></div>
+    <div class="axis"><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span></div>
+  </div>
+
+  <h2>Controls</h2>
+  <div class="segmented" role="group" aria-label="Scenario"><button type="button" aria-pressed="false">Low</button><button type="button" aria-pressed="true">Base</button><button type="button" aria-pressed="false">High</button></div>
+  <label class="field" style="margin-top:var(--s4);max-width:360px"><span class="row"><span>A slider</span><output>8</output></span><input type="range" min="1" max="40" value="8"><span class="source">Where its value comes from</span></label>
+  <p class="unsaved">Changes aren't saved.</p>
+  <p><button class="btn">Button</button> <button class="btn primary">Primary</button></p>
+
+  <h2>Text</h2>
+  <p>Body text is Geist at 16px, about 68 characters a line. <strong>Strong</strong>, <a href="#">a link</a>, <code>code</code>.</p>
+  <h3>A sub-section</h3>
+  <ul><li>A list item</li><li>Another</li></ul>
+
+  <footer class="sources"><p>Sources</p><ol><li>Where the numbers came from.</li></ol></footer>
+</main>
+</body>
+</html>
