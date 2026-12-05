@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Check an assembled artefact before saving it.
 
-    python3 scripts/check.py artefact.html [--json] [--static] [--engine webkit|chrome]
+    python3 scripts/check.py artefact.html [--shots DIR] [--json] [--static] [--engine webkit|chrome]
+
+--shots DIR saves screenshots (the page at 980 light and dark and 420; a deck slide by slide, plus its 420 reading
+view). Look at them: the checks catch mistakes, not whether the page reads well.
 
 Two kinds of finding:
   BLOCKING  the artefact would break in Ambulando (a resource it can't load, or too large). Fix, then save.
@@ -15,6 +18,13 @@ the app's sandbox policy, in the first engine available:
   2. An installed Chrome, Chromium or Edge (the web app's most common engine).
 Without either, the render checks are skipped and the report says so. Exit code 2 means blocking findings, otherwise
 0. Standard library only; Playwright is optional.
+
+What it checks. Text: size, anything loaded from a URL, network calls, storage, forms, the kit's presence, own CSS,
+inline styles, title, language, viewport. Rendered: script errors, the font loading, sideways scrolling, clipped
+boxes, text spilling out of tiles, panels, callouts, tags and slide blocks, content past a slide's edge, charts that
+failed or never drew, contrast, text under 12px, heading order, line length, and the generated-page tells (a label
+above a heading, side bars, gradient text, spaced capitals, emoji, dot-joined lines, fonts outside the kit).
+Not checked: whether the right chart or template was chosen, whether numbers agree, whether the copy is good.
 """
 import html as htmlmod
 import json
@@ -150,6 +160,15 @@ function frameChecks(w, d) {
   d.querySelectorAll('.spark').forEach(n => {
     if (n.classList.contains('chart-error')) add('chart-failed', 'Sparkline: ' + (n.title || 'could not be drawn.'), n);
     else if (!n.querySelector('svg')) add('chart-failed', 'This sparkline did not draw. Assemble the draft with scripts/assemble.py so the chart script is included.', n);
+  });
+
+  // Text that spills out of its box (a tile, panel, callout, tag or proportional block), on the page or a slide.
+  d.querySelectorAll('.versus .block, .stat, .panel, .callout, .tag').forEach(box => {
+    const br = box.getBoundingClientRect();
+    if (!br.width) return;
+    const spill = [...box.querySelectorAll('*')].find(el => !(el.closest('.table-wrap, pre') && box.contains(el.closest('.table-wrap, pre'))) && el.childNodes.length && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) &&
+      (r => r.width && (r.right > br.right + 1 || r.bottom > br.bottom + 1 || r.left < br.left - 1))(el.getBoundingClientRect()));
+    if (spill) add('text-spill', 'Text runs out of its box. Shorten it, or give it room (on a slide, .short sets a value beside its block).', spill);
   });
 
   // Slides: content must stay inside the 1920x1080 stage.
@@ -376,8 +395,36 @@ def merge_frames(findings: list) -> list:
     return out
 
 
+def screenshots(path: Path, out: Path) -> list:
+    """PNG files of the artefact as people see it, for the agent to look at: the page at 980 (light and dark) and 420,
+    or each slide of a deck at 980 plus the 420 reading view. WebKit through Playwright only."""
+    from playwright.sync_api import sync_playwright
+    out.mkdir(parents=True, exist_ok=True)
+    saved = []
+    with sync_playwright() as pw:
+        browser = pw.webkit.launch()
+        try:
+            for width, scheme in [(980, 'light'), (980, 'dark'), (420, 'light')]:
+                tab = browser.new_page(viewport={'width': width, 'height': 800}, color_scheme=scheme)
+                tab.goto(path.resolve().as_uri())
+                tab.wait_for_timeout(600)
+                slides = tab.evaluate("document.querySelectorAll('.deck .slide').length")
+                if slides and width > 640:
+                    for i in range(slides):
+                        f = out / f'{path.stem}-slide{i + 1}-{scheme}.png'
+                        tab.screenshot(path=str(f)); saved.append(f)
+                        tab.keyboard.press('ArrowRight'); tab.wait_for_timeout(250)
+                else:
+                    f = out / f'{path.stem}-{width}-{scheme}.png'
+                    tab.screenshot(path=str(f), full_page=True); saved.append(f)
+                tab.close()
+        finally:
+            browser.close()
+    return saved
+
+
 def main() -> None:
-    args = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('--') and sys.argv[i - 1] != '--engine']
+    args = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('--') and sys.argv[i - 1] not in ('--engine', '--shots')]
     if len(args) != 1:
         raise SystemExit(__doc__)
     path = Path(args[0])
@@ -393,9 +440,17 @@ def main() -> None:
     blocking = [f for f in findings if f['level'] == 'block']
     warnings = [f for f in findings if f['level'] == 'warn']
 
+    shots = []
+    if '--shots' in sys.argv[:-1]:
+        try:
+            shots = screenshots(path, Path(sys.argv[sys.argv.index('--shots') + 1]))
+        except Exception as e:   # no Playwright WebKit: say so, never fail the check
+            findings.append(finding('warn', 'shots-skipped', f'Screenshots need Playwright WebKit ({type(e).__name__}).'))
+            warnings = [f for f in findings if f['level'] == 'warn']
+
     if '--json' in sys.argv:
         print(json.dumps({'file': str(path), 'bytes': len(data), 'rendered': rendered, 'engine': engine if rendered else None,
-                          'blocking': blocking, 'warnings': warnings}, indent=2))
+                          'blocking': blocking, 'warnings': warnings, 'screenshots': [str(f) for f in shots]}, indent=2))
     else:
         print(f'{path}  {len(data) / 1024:.0f}KB')
         if blocking:
@@ -409,6 +464,8 @@ def main() -> None:
                 print(f"  {f['rule']}{where}: {f['message']}" + (f"\n      at {f['where']}" if f['where'] else ''))
         if not blocking and not warnings:
             print('No findings.')
+        if shots:
+            print(f'\nScreenshots ({len(shots)}): look at each before saving.\n  ' + '\n  '.join(map(str, shots)))
         if rendered:
             name = 'WebKit (Playwright)' if engine == 'webkit' else 'Chrome'
             print(f'\nRendered in {name} at {" and ".join(map(str, WIDTHS))}px, light and dark.')

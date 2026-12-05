@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spill fixture</title>
+<style>/*@kit*/</style>
+</head>
+<body>
+<div class="deck">
+  <div class="stage">
+    <section class="slide current">
+      <div class="run"><span>Survey</span><span>1</span></div>
+      <h2>A long value in a narrow block runs out of it</h2>
+      <div class="versus">
+        <div class="row lead"><div class="block" style="--v:1"><span class="name">Would read a thread</span><span class="value">7 of 8</span></div></div>
+        <div class="row"><div class="block" style="--v:.375"><span class="name">Find standups useful</span><span class="value">3 of 8 people</span></div></div>
+      </div>
+    </section>
+    <section class="slide">
+      <div class="run"><span>Survey</span><span>2</span></div>
+      <h2>Bars on a slide keep their proportions</h2>
+      <figure class="chart">
+        <script type="application/json">{"type": "bars", "items": [["Daily", 7], ["Unsure", 1], ["Weekly", 4]], "name": "Now", "highlight": "Daily"}</script>
+        <figcaption>Answers</figcaption>
+      </figure>
+    </section>
+  </div>
+  <nav class="nav"><button class="btn" id="prev">←</button><button class="btn" id="next">→</button></nav>
+</div>
+<script>
+  const stage = document.querySelector('.stage');
+  const fit = () => stage.style.setProperty('--scale', Math.min(stage.clientWidth / 1920, stage.clientHeight / 1080) * 0.94);
+  new ResizeObserver(fit).observe(stage); fit();
+</script>
+</body>
+</html>

@@ -63,6 +63,20 @@ class BrokenChart(unittest.TestCase):
         self.assertTrue(any('Unknown chart type' in f['message'] for f in failed))
 
 
+
+class Spill(unittest.TestCase):
+    @unittest.skipUnless(ENGINES, 'no engine to render with')
+    def test_text_out_of_its_block_is_reported(self):
+        sys.path.insert(0, str(CHECK.parent))
+        import assemble
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / 'spill.html'
+            page.write_text(assemble.assemble((ROOT / 'tests' / 'fixtures' / 'deck-spill.src.html').read_text()))
+            code, report = run(page)
+        rules = {f['rule'] for f in report['warnings']}
+        self.assertIn('text-spill', rules, report['warnings'])
+
 class Examples(unittest.TestCase):
     def test_examples_are_clean(self):
         for engine in ENGINES or ['']:
