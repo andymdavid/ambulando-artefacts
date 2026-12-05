@@ -177,7 +177,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 /* Slides: a fixed 1920x1080 stage scaled as a whole, never reflowed. Sizes inside a slide are at 1920 wide.
    <div class="deck"><div class="stage"><section class="slide">…</section>…</div><nav class="nav">…</nav></div>
    Slide kinds: .cover (lilac field, the title), .ink (a dark ground for a section or the close), plain paper.
-   Inside: .run (running head: section left, number right, over a heavy rule), h2 or .statement, then one of
+   Inside: .run (running head: section left, number right), h2 or .statement, then one of
    .versus, .points, .stats, a chart, a list or a paragraph; .bottom sends a block to the foot.
    Below 640px wide the deck becomes a reading view. */
 .deck {
@@ -193,7 +193,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 }
 .slide.current { visibility: visible; opacity: 1; pointer-events: auto; }
 .slide > * { margin-top: 0; }
-.slide .run { display: flex; justify-content: space-between; gap: 48px; font-size: 26px; font-weight: 500; color: var(--fg); padding-bottom: 20px; border-bottom: 3px solid var(--fg); margin-bottom: 72px; font-variant-numeric: tabular-nums; }
+.slide .run { display: flex; justify-content: space-between; gap: 48px; font-size: 26px; font-weight: 500; color: var(--muted); margin-bottom: 88px; font-variant-numeric: tabular-nums; }
 .slide .run span + span { color: var(--muted); }
 .slide h1 { font-size: 152px; line-height: 0.98; font-weight: 600; letter-spacing: -0.045em; max-width: 13ch; }
 .slide h2 { font-size: 72px; line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; max-width: 24ch; }
@@ -205,11 +205,11 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 
 /* Cover: the title on a lilac field, the same in both modes. */
 .slide.cover { background: var(--field); box-shadow: none; justify-content: space-between; }
-.slide.cover h1, .slide.cover .sub, .slide.cover .run { color: var(--ink); border-color: var(--ink); }
+.slide.cover h1, .slide.cover .sub, .slide.cover .run { color: var(--ink); }
 .slide.cover .run span + span { color: var(--ink); opacity: 0.7; }
 /* Ink: a dark ground for section breaks and the close. */
 .slide.ink { background: var(--ink); }
-.slide.ink h1, .slide.ink h2, .slide.ink .statement, .slide.ink .run { color: var(--paper-on-ink); border-color: var(--paper-on-ink); }
+.slide.ink h1, .slide.ink h2, .slide.ink .statement { color: var(--paper-on-ink); } .slide.ink .run { color: var(--muted-on-ink); }
 .slide.ink p, .slide.ink li, .slide.ink .run span + span { color: var(--muted-on-ink); }
 
 /* Versus: two to four values as proportional blocks, the number set large inside or beside its block. */
@@ -258,7 +258,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     visibility: visible; opacity: 1; pointer-events: auto; padding: var(--s5) var(--s4) var(--s6); border-radius: var(--r-panel);
   }
   .slide.cover { min-height: 300px; gap: var(--s6); }
-  .slide .run { font-size: 12px; padding-bottom: var(--s2); border-bottom-width: 1.5px; margin-bottom: var(--s5); }
+  .slide .run { font-size: 12px; margin-bottom: var(--s5); }
   .slide h1 { font-size: 40px; } .slide h2 { font-size: 24px; } .slide .statement { font-size: 30px; }
   .slide p, .slide li, .slide .sub { font-size: 16px; } .slide .sub { margin-top: var(--s3); } .slide h2 + p, .slide .statement + p { margin-top: var(--s3); }
   .slide ul, .slide ol { margin-top: var(--s4); } .slide li + li { margin-top: var(--s1); }
