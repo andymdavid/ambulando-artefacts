@@ -211,7 +211,7 @@ function frameChecks(w, d) {
   // A small label sitting directly above a heading.
   d.querySelectorAll('h1, h2').forEach(h => {
     const prev = h.previousElementSibling;
-    if (prev && visible(prev) && prev.textContent.trim().length < 60 && px(cs(prev).fontSize) <= 0.6 * px(cs(h).fontSize) && !/^(H\d|UL|OL|TABLE|FIGURE|IMG|SVG)$/.test(prev.tagName)) add('label-above-heading', 'A small label directly above a heading. Let the heading stand alone; put context in the meta line under it.', prev);
+    if (prev && visible(prev) && !prev.matches('.run') && prev.textContent.trim().length < 60 && px(cs(prev).fontSize) <= 0.6 * px(cs(h).fontSize) && !/^(H\d|UL|OL|TABLE|FIGURE|IMG|SVG)$/.test(prev.tagName)) add('label-above-heading', 'A small label directly above a heading. Let the heading stand alone; put context in the meta line under it.', prev);
   });
 
   // Boxes with a bar down one side; gradient text; fonts outside the kit.

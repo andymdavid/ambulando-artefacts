@@ -40,7 +40,11 @@
   };
   const labelled = (n, every) => { const keep = new Set(); for (let i = n - 1; i >= 0; i -= every) keep.add(i); return keep; };
   const scale = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0 || 1) * (r1 - r0);
+  const axisHeight = svg => { const t = text(svg, 0, 0, '0', {class: 'axis'}); const h = t.getBBox().height || 15; t.remove(); return h; };
   const measure = (svg, value, cls) => { const t = text(svg, 0, 0, value, {class: cls}); const w = t.getComputedTextLength(); t.remove(); return w; };
+
+  // Line and column plots are 240 high (200 when narrow), or --chart-height (slides set a taller one).
+  const plotHeight = figure => parseFloat(getComputedStyle(figure).getPropertyValue('--chart-height')) || (figure.clientWidth < 480 ? 200 : 240);
 
   function frame(figure, height) {
     const width = Math.max(240, figure.clientWidth);
@@ -54,15 +58,15 @@
     const all = series.flatMap(s => s.values).concat(spec.target ?? []).filter(v => v !== null && v !== undefined);
     const lo = spec.zero === false ? Math.min(...all) : Math.min(0, ...all), hi = Math.max(...all);
     const ys = ticks(lo, hi);
-    const {svg, width, height} = frame(figure, figure.clientWidth < 480 ? 200 : 240);
+    const {svg, width, height} = frame(figure, plotHeight(figure));
     figure.appendChild(svg);
     const targetText = spec.target !== undefined ? (spec.targetLabel || 'Target') + ' ' + fmt.short(spec.target) : '';
-    const left = Math.max(...ys.map(v => measure(svg, fmt.short(v), 'axis'))) + 10, top = 12, bottom = 28;
+    const left = Math.max(...ys.map(v => measure(svg, fmt.short(v), 'axis'))) + 10, top = 12, ah = axisHeight(svg), bottom = Math.round(ah + 13);
     const right = 16 + Math.max(measure(svg, fmt.short(series.find(s => !s.compare)?.values.at(-1) ?? 0), 'end'), targetText ? measure(svg, targetText, 'axis') : 0);
     const x = scale(0, Math.max(1, labels.length - 1), left, width - right), y = scale(ys[0], ys.at(-1), height - bottom, top);
     ys.forEach(v => { el('line', {x1: left, x2: width - right, y1: y(v), y2: y(v), class: v === 0 ? 'zero' : 'grid'}, svg); text(svg, left - 8, y(v) + 4, fmt.short(v), {class: 'axis', 'text-anchor': 'end'}); });
     const shown = labelled(labels.length, Math.ceil(labels.length / Math.max(2, Math.floor((width - left - right) / 56))));
-    labels.forEach((l, i) => { if (shown.has(i)) text(svg, x(i), height - 8, l, {class: 'axis', 'text-anchor': i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle'}); });
+    labels.forEach((l, i) => { if (shown.has(i)) text(svg, x(i), height - ah * 0.3, l, {class: 'axis', 'text-anchor': i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle'}); });
     if (targetText) {
       el('line', {x1: left, x2: width - right + 4, y1: y(spec.target), y2: y(spec.target), class: 'target'}, svg);
     }
@@ -91,7 +95,7 @@
     const scrub = el('g', {class: 'scrub', visibility: 'hidden'}, svg), rule = el('line', {y1: top, y2: height - bottom, class: 'scrub-rule'}, scrub);
     const tip = el('text', {class: 'tip', y: top + 10}, scrub);
     svg.addEventListener('pointermove', e => {
-      const box = svg.getBoundingClientRect(), i = Math.round(scale(left, width - right, 0, labels.length - 1)(e.clientX - box.left));
+      const box = svg.getBoundingClientRect(), i = Math.round(scale(left, width - right, 0, labels.length - 1)((e.clientX - box.left) * width / box.width));   // slides are scaled
       if (i < 0 || i >= labels.length) return scrub.setAttribute('visibility', 'hidden');
       scrub.setAttribute('visibility', 'visible'); rule.setAttribute('x1', x(i)); rule.setAttribute('x2', x(i));
       tip.textContent = labels[i] + '  ' + series.map(s => (series.length > 1 ? s.name + ' ' : '') + fmt.exact(s.values[i])).join('   ');
@@ -106,10 +110,10 @@
   function columns(figure, spec, fmt) {
     const labels = spec.labels || [], values = spec.values || [];
     const ys = ticks(Math.min(0, ...values), Math.max(...values, spec.target ?? 0));
-    const {svg, width, height} = frame(figure, figure.clientWidth < 480 ? 200 : 240);
+    const {svg, width, height} = frame(figure, plotHeight(figure));
     figure.appendChild(svg);
     const targetText = spec.target !== undefined ? (spec.targetLabel || 'Target') + ' ' + fmt.short(spec.target) : '';
-    const left = Math.max(...ys.map(v => measure(svg, fmt.short(v), 'axis'))) + 10, top = 12, bottom = 28;
+    const left = Math.max(...ys.map(v => measure(svg, fmt.short(v), 'axis'))) + 10, top = 12, ah = axisHeight(svg), bottom = Math.round(ah + 13);
     const right = targetText ? measure(svg, targetText, 'axis') + 14 : 8;
     const y = scale(ys[0], ys.at(-1), height - bottom, top), band = (width - left - right) / values.length, gap = Math.min(8, band * 0.25);
     ys.forEach(v => { el('line', {x1: left, x2: width - right, y1: y(v), y2: y(v), class: v === 0 ? 'zero' : 'grid'}, svg); text(svg, left - 8, y(v) + 4, fmt.short(v), {class: 'axis', 'text-anchor': 'end'}); });
@@ -122,7 +126,7 @@
       const tone = flagged ? ' flagged' : spec.flag ? ' muted' : spec.highlight === undefined ? '' : spec.highlight === i ? ' lit' : ' muted';
       const bar = el('rect', {x: x0, y: Math.min(y(v), y(0)), width: band - gap, height: Math.max(1, h), rx: 2, class: 'col' + tone}, svg);
       el('title', {}, bar).textContent = (labels[i] || '') + ' ' + fmt.exact(v);
-      if (shown.has(i)) text(svg, x0 + (band - gap) / 2, height - 8, labels[i] || '', {class: 'axis', 'text-anchor': 'middle'});
+      if (shown.has(i)) text(svg, x0 + (band - gap) / 2, height - ah * 0.3, labels[i] || '', {class: 'axis', 'text-anchor': 'middle'});
     });
     if (targetText) {
       el('line', {x1: left, x2: width - right + 4, y1: y(spec.target), y2: y(spec.target), class: 'target'}, svg);
@@ -207,12 +211,11 @@
   });
   // Pages that change their data (sliders, toggles) rewrite the JSON and call AmbulandoCharts.draw(figure).
   window.AmbulandoCharts = {draw: figure => { if (!figures.includes(figure)) figures.push(figure); drawAll(); }};
-  let width = 0;
-  // Redraw on width changes only, in the next frame: drawing inside the callback would change the height it reports.
-  let pending = 0;
-  new ResizeObserver(() => {
-    if (document.body.clientWidth === width || pending) return;
-    pending = requestAnimationFrame(() => { pending = 0; width = document.body.clientWidth; drawAll(); });
-  }).observe(document.body);
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(drawAll);
+  // Every redraw runs as its own task. Drawing changes the page's height, and a draw that lands while the
+  // ResizeObserver is delivering (fonts.ready resolves as a microtask, which can run then) raises a loop error.
+  // A timer, not requestAnimationFrame: frames off screen get no animation frames, so charts there never drew.
+  let width = 0, pending = 0;
+  const schedule = () => { pending ||= setTimeout(() => { pending = 0; width = document.body.clientWidth; drawAll(); }); };
+  new ResizeObserver(() => { if (document.body.clientWidth !== width) schedule(); }).observe(document.body);   // width changes only
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(schedule);
 })();

@@ -9,42 +9,58 @@
 <body>
 <div class="deck">
   <div class="stage">
-    <section class="slide divider">
-      <h1>Artefacts that look like us</h1>
-      <p class="sub">Ambulando design review, December 2026</p>
-    </section>
-
-    <section class="slide">
-      <h2>Every agent invents its own CSS</h2>
-      <p class="big">So every artefact looks like a different, generic website, and none of them look like Ambulando.</p>
-      <div class="foot"><span>Artefacts that look like us</span><span>2</span></div>
-    </section>
-
-    <section class="slide">
-      <h2>Last month's HTML artefacts (sample figures)</h2>
-      <div class="stats">
-        <div class="stat"><div class="label">Artefacts</div><div class="value">184</div><div class="note">across 12 channels</div></div>
-        <div class="stat"><div class="label">Distinct fonts</div><div class="value">9</div><div class="note">7 were the system font</div></div>
-        <div class="stat"><div class="label">Distinct accent colours</div><div class="value">31</div><div class="note">mostly blue and teal</div></div>
-        <div class="stat"><div class="label">Readable in dark mode</div><div class="value">14%</div><div class="note">the rest stayed white</div></div>
+    <section class="slide cover">
+      <div class="run"><span>Design review</span><span>December 2026</span></div>
+      <div>
+        <h1>Artefacts that look like us</h1>
+        <p class="sub">One kit inside every page an agent writes, so a report from any agent reads as Ambulando.</p>
       </div>
-      <div class="foot"><span>Artefacts that look like us</span><span>3</span></div>
     </section>
 
     <section class="slide">
+      <div class="run"><span>The problem</span><span>2</span></div>
+      <p class="statement">Every agent invents its own CSS, so no artefact looks like Ambulando.</p>
+      <p class="bottom">Each page is a different generic website: its own fonts, its own blues, white in dark mode.</p>
+    </section>
+
+    <section class="slide">
+      <div class="run"><span>The problem</span><span>3</span></div>
+      <h2>Few artefacts were readable in dark mode last month</h2>
+      <div class="versus">
+        <div class="row lead"><div class="block" style="--v:1"><span class="name">With the kit</span><span class="value">100%</span></div></div>
+        <div class="row short"><div class="block" style="--v:.14"><span class="name">Today</span></div><span class="value">14%</span></div>
+      </div>
+      <p class="note">Share of 184 HTML artefacts that switch to dark with the app. Sample figures.</p>
+    </section>
+
+    <section class="slide">
+      <div class="run"><span>The problem</span><span>4</span></div>
+      <h2>Fixes asked for after posting are rising</h2>
+      <figure class="chart">
+        <script type="application/json">{"type": "columns", "labels": ["W41", "W42", "W43", "W44", "W45", "W46", "W47", "W48"],
+          "values": [6, 8, 7, 11, 9, 14, 13, 17], "target": 10, "targetLabel": "Team limit", "flag": "above"}</script>
+        <figcaption>Artefacts sent back for layout or colour fixes, by week. Sample figures.</figcaption>
+      </figure>
+    </section>
+
+    <section class="slide">
+      <div class="run"><span>The proposal</span><span>5</span></div>
       <h2>One kit, inside every artefact</h2>
-      <ul style="margin-top:64px">
-        <li>Geist and the app's colours, light and dark</li>
-        <li>A short skill: plain HTML, kit classes, no custom CSS</li>
-        <li>Templates for reports, decks and cost models</li>
-      </ul>
-      <div class="foot"><span>Artefacts that look like us</span><span>4</span></div>
+      <div class="points bottom">
+        <div><span class="n">01</span><h3>The look</h3><p>Geist and the app's colours, in light and dark.</p></div>
+        <div><span class="n">02</span><h3>The skill</h3><p>Plain HTML and kit classes. No custom CSS.</p></div>
+        <div><span class="n">03</span><h3>The checker</h3><p>Renders each page before it's saved, and says what to fix.</p></div>
+      </div>
     </section>
 
-    <section class="slide">
-      <h2>Try it with two agents for a week</h2>
-      <p class="big">Then compare: fewer lines written, fewer fixes asked for, and whether anyone notices.</p>
-      <div class="foot"><span>Artefacts that look like us</span><span>5</span></div>
+    <section class="slide ink">
+      <div class="run"><span>The ask</span><span>6</span></div>
+      <p class="statement">Try it with two agents for a week.</p>
+      <div class="points bottom">
+        <div><span class="n">Measure</span><h3>Fewer fixes</h3><p>Artefacts sent back, against this month.</p></div>
+        <div><span class="n">Measure</span><h3>Less CSS</h3><p>Lines each agent writes per page.</p></div>
+        <div><span class="n">Measure</span><h3>Noticed</h3><p>Whether anyone asks what changed.</p></div>
+      </div>
     </section>
   </div>
   <nav class="nav" aria-label="Slides">

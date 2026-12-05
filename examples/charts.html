@@ -175,32 +175,115 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 .unsaved { font-size: 12px; color: var(--muted); margin-top: var(--s2); }
 
 /* Slides: a fixed 1920x1080 stage scaled as a whole, never reflowed. Sizes inside a slide are at 1920 wide.
-   <div class="deck"><div class="stage"><section class="slide">…</section>…</div><nav class="nav">…</nav></div> */
-.deck { position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; background: var(--surface); }
+   <div class="deck"><div class="stage"><section class="slide">…</section>…</div><nav class="nav">…</nav></div>
+   Slide kinds: .cover (lilac field, the title), .ink (a dark ground for a section or the close), plain paper.
+   Inside: .run (running head: section left, number right, over a heavy rule), h2 or .statement, then one of
+   .versus, .points, .stats, a chart, a list or a paragraph; .bottom sends a block to the foot.
+   Below 640px wide the deck becomes a reading view. */
+.deck {
+  --field: #CDABFE; --ink: #111111; --paper-on-ink: #F7F8F8; --muted-on-ink: #9A9CA3;
+  position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; background: var(--surface);
+}
 .deck .stage { position: relative; overflow: hidden; }
 .slide {
   position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--scale, 0.5));
-  display: flex; flex-direction: column; padding: 120px 144px; background: var(--bg); border: 2px solid var(--border); border-radius: 20px;
+  display: flex; flex-direction: column; padding: 96px 128px 112px; background: var(--bg); border-radius: 16px;
+  box-shadow: 0 0 0 2px var(--border);
   visibility: hidden; opacity: 0; pointer-events: none; transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .slide.current { visibility: visible; opacity: 1; pointer-events: auto; }
-.slide h1 { font-size: 112px; line-height: 1.05; letter-spacing: -0.035em; }
-.slide h2 { font-size: 68px; line-height: 1.1; letter-spacing: -0.025em; margin: 0; }
-.slide p, .slide li { font-size: 36px; line-height: 1.45; max-width: 30ch; color: var(--fg-2); }
-.slide li + li { margin-top: 16px; }
-.slide .sub { font-size: 36px; color: var(--muted); margin-top: 32px; }
-.slide .big { font-size: 60px; line-height: 1.25; font-weight: 500; letter-spacing: -0.02em; color: var(--fg); max-width: 26ch; margin-top: 64px; }
-.slide .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 24px; color: var(--faint); }
-.slide .stats { margin-top: 80px; gap: 48px 64px; grid-template-columns: repeat(4, 1fr); }
-.slide .stat .label { font-size: 28px; } .slide .stat .value { font-size: 88px; margin-top: 12px; } .slide .stat .note { font-size: 26px; margin-top: 8px; }
-.slide.divider { background: #10162B; border-color: #10162B; justify-content: flex-end; }   /* brand navy, both modes */
-.slide.divider h1, .slide.divider h2 { color: #F7F8F8; } .slide.divider .sub { color: #8A8F98; }
+.slide > * { margin-top: 0; }
+.slide .run { display: flex; justify-content: space-between; gap: 48px; font-size: 26px; font-weight: 500; color: var(--fg); padding-bottom: 20px; border-bottom: 3px solid var(--fg); margin-bottom: 72px; font-variant-numeric: tabular-nums; }
+.slide .run span + span { color: var(--muted); }
+.slide h1 { font-size: 152px; line-height: 0.98; font-weight: 600; letter-spacing: -0.045em; max-width: 13ch; }
+.slide h2 { font-size: 72px; line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; max-width: 24ch; }
+.slide .statement { font-size: 104px; line-height: 1.04; font-weight: 600; letter-spacing: -0.04em; max-width: 16ch; color: var(--fg); }
+.slide p, .slide li { font-size: 38px; line-height: 1.4; max-width: 34ch; color: var(--fg-2); }
+.slide h2 + p, .slide .statement + p { margin-top: 40px; }
+.slide ul, .slide ol { margin-top: 48px; } .slide li + li { margin-top: 18px; }
+.slide .sub { font-size: 38px; line-height: 1.35; max-width: 40ch; margin-top: 40px; }
+
+/* Cover: the title on a lilac field, the same in both modes. */
+.slide.cover { background: var(--field); box-shadow: none; justify-content: space-between; }
+.slide.cover h1, .slide.cover .sub, .slide.cover .run { color: var(--ink); border-color: var(--ink); }
+.slide.cover .run span + span { color: var(--ink); opacity: 0.7; }
+/* Ink: a dark ground for section breaks and the close. */
+.slide.ink { background: var(--ink); }
+.slide.ink h1, .slide.ink h2, .slide.ink .statement, .slide.ink .run { color: var(--paper-on-ink); border-color: var(--paper-on-ink); }
+.slide.ink p, .slide.ink li, .slide.ink .run span + span { color: var(--muted-on-ink); }
+
+/* Versus: two to four values as proportional blocks, the number set large inside or beside its block. */
+.slide .versus { display: grid; gap: 16px; margin-top: 64px; }
+.slide .versus .row { display: flex; align-items: stretch; height: 200px; }
+.slide .versus .block {
+  width: calc(var(--v, 0) * 100%); min-width: 8px; background: var(--field); color: var(--ink);
+  display: flex; justify-content: space-between; align-items: flex-start; padding: 20px 24px; gap: 24px;
+}
+.slide .versus .row.lead .block { background: var(--fg); color: var(--bg); }
+.slide .versus .name { font-size: 30px; font-weight: 500; white-space: nowrap; }
+.slide .versus .value { font-size: 120px; line-height: 0.9; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.slide .versus .row.short .block { justify-content: flex-start; }
+.slide .versus .row.short .value { padding: 20px 24px; color: var(--fg); }   /* too narrow to hold it: set beside */
+.slide .versus + .note, .slide .chart + .note { font-size: 24px; color: var(--muted); margin-top: 24px; }
+
+/* Points: two to four numbered points side by side, each a heavy rule, a number, a title and a line. */
+.slide .points { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 56px; margin-top: 72px; }
+.slide .points > div { border-top: 3px solid var(--fg); padding-top: 24px; }
+.slide .points .n { font-size: 30px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.slide .points h3 { font-size: 48px; line-height: 1.1; letter-spacing: -0.025em; margin-top: 56px; }
+.slide .points p { font-size: 32px; margin-top: 20px; }
+.slide.ink .points > div { border-color: var(--paper-on-ink); } .slide.ink .points .n { color: var(--muted-on-ink); } .slide.ink .points h3 { color: var(--paper-on-ink); }
+
+.slide .stats { margin-top: 72px; gap: 56px 64px; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.slide .stat { border-top: 3px solid var(--fg); padding-top: 24px; }
+.slide .stat .label { font-size: 30px; } .slide .stat .value { font-size: 104px; margin-top: 16px; letter-spacing: -0.04em; } .slide .stat .note { font-size: 28px; margin-top: 8px; }
+/* Charts on a slide: larger type and a taller plot. */
+.slide .chart { --chart-height: 520; margin-top: 48px; }
+.slide .chart-svg .axis, .slide .chart-svg .label { font-size: 24px; }
+.slide .chart-svg .value, .slide .chart-svg .end, .slide .chart-svg .tip { font-size: 26px; }
+.slide .chart-svg .series { stroke-width: 4; } .slide .chart-svg .grid, .slide .chart-svg .zero { stroke-width: 2; }
+.slide .chart-key { font-size: 24px; } .slide figcaption { font-size: 24px; margin-top: 16px; }
+
+.slide .bottom { margin-top: auto; }   /* sends a block to the foot of the slide; after the components it overrides */
 .deck .nav { display: flex; align-items: center; justify-content: center; gap: var(--s3); padding: var(--s3) var(--s4); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+
+/* Reading view: in a narrow panel the slides stack as cards at reading sizes. */
+@media (max-width: 640px) {
+  .deck { position: static; display: block; padding: var(--s3); }
+  .deck .stage { overflow: visible; display: grid; gap: var(--s3); }
+  .deck .nav { display: none; }
+  .slide {
+    position: relative; left: auto; top: auto; width: auto; height: auto; min-height: 0; transform: none;
+    visibility: visible; opacity: 1; pointer-events: auto; padding: var(--s5) var(--s4) var(--s6); border-radius: var(--r-panel);
+  }
+  .slide.cover { min-height: 300px; gap: var(--s6); }
+  .slide .run { font-size: 12px; padding-bottom: var(--s2); border-bottom-width: 1.5px; margin-bottom: var(--s5); }
+  .slide h1 { font-size: 40px; } .slide h2 { font-size: 24px; } .slide .statement { font-size: 30px; }
+  .slide p, .slide li, .slide .sub { font-size: 16px; } .slide .sub { margin-top: var(--s3); } .slide h2 + p, .slide .statement + p { margin-top: var(--s3); }
+  .slide ul, .slide ol { margin-top: var(--s4); } .slide li + li { margin-top: var(--s1); }
+  .slide .bottom { margin-top: var(--s5); }
+  .slide .versus { margin-top: var(--s5); gap: 6px; } .slide .versus .row { height: 72px; }
+  .slide .versus .block { padding: var(--s2) var(--s3); } .slide .versus .name { font-size: 13px; }
+  .slide .versus .value { font-size: 40px; } .slide .versus .row.short .value { padding: var(--s2) var(--s3); }
+  .slide .versus + .note, .slide .chart + .note { font-size: 12px; margin-top: var(--s2); }
+  .slide .points { grid-auto-flow: row; gap: var(--s4); margin-top: var(--s5); }
+  .slide .points > div { border-top-width: 1.5px; padding-top: var(--s2); }
+  .slide .points .n { font-size: 13px; } .slide .points h3 { font-size: 19px; margin-top: var(--s2); } .slide .points p { font-size: 15px; margin-top: var(--s1); }
+  .slide .stats { margin-top: var(--s5); gap: var(--s4); grid-template-columns: 1fr 1fr; }
+  .slide .stat { border-top-width: 1.5px; padding-top: var(--s2); }
+  .slide .stat .label { font-size: 13px; } .slide .stat .value { font-size: 30px; margin-top: var(--s1); } .slide .stat .note { font-size: 12px; margin-top: 2px; }
+  .slide .chart { --chart-height: 200; margin-top: var(--s4); }
+  .slide .chart-svg .axis, .slide .chart-svg .label { font-size: 12px; }
+  .slide .chart-svg .value, .slide .chart-svg .end, .slide .chart-svg .tip { font-size: 13px; }
+  .slide .chart-svg .series { stroke-width: 2; } .slide .chart-svg .grid, .slide .chart-svg .zero { stroke-width: 1; }
+  .slide .chart-key, .slide figcaption { font-size: 12px; }
+}
 @media print {
   .deck { position: static; display: block; } .deck .nav { display: none; }
-  .slide { position: relative; left: 0; top: 0; transform: none; visibility: visible; opacity: 1; break-after: page; border: 0; border-radius: 0; }
+  .slide { position: relative; left: 0; top: 0; transform: none; visibility: visible; opacity: 1; break-after: page; box-shadow: none; border-radius: 0; }
 }
+
 </style>
 </head>
 <body>
@@ -297,7 +380,11 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
   };
   const labelled = (n, every) => { const keep = new Set(); for (let i = n - 1; i >= 0; i -= every) keep.add(i); return keep; };
   const scale = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0 || 1) * (r1 - r0);
+  const axisHeight = svg => { const t = text(svg, 0, 0, '0', {class: 'axis'}); const h = t.getBBox().height || 15; t.remove(); return h; };
   const measure = (svg, value, cls) => { const t = text(svg, 0, 0, value, {class: cls}); const w = t.getComputedTextLength(); t.remove(); return w; };
+
+  // Line and column plots are 240 high (200 when narrow), or --chart-height (slides set a taller one).
+  const plotHeight = figure => parseFloat(getComputedStyle(figure).getPropertyValue('--chart-height')) || (figure.clientWidth < 480 ? 200 : 240);
 
   function frame(figure, height) {
     const width = Math.max(240, figure.clientWidth);
@@ -311,15 +398,15 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     const all = series.flatMap(s => s.values).concat(spec.target ?? []).filter(v => v !== null && v !== undefined);
     const lo = spec.zero === false ? Math.min(...all) : Math.min(0, ...all), hi = Math.max(...all);
     const ys = ticks(lo, hi);
-    const {svg, width, height} = frame(figure, figure.clientWidth < 480 ? 200 : 240);
+    const {svg, width, height} = frame(figure, plotHeight(figure));
     figure.appendChild(svg);
     const targetText = spec.target !== undefined ? (spec.targetLabel || 'Target') + ' ' + fmt.short(spec.target) : '';
-    const left = Math.max(...ys.map(v => measure(svg, fmt.short(v), 'axis'))) + 10, top = 12, bottom = 28;
+    const left = Math.max(...ys.map(v => measure(svg, fmt.short(v), 'axis'))) + 10, top = 12, ah = axisHeight(svg), bottom = Math.round(ah + 13);
     const right = 16 + Math.max(measure(svg, fmt.short(series.find(s => !s.compare)?.values.at(-1) ?? 0), 'end'), targetText ? measure(svg, targetText, 'axis') : 0);
     const x = scale(0, Math.max(1, labels.length - 1), left, width - right), y = scale(ys[0], ys.at(-1), height - bottom, top);
     ys.forEach(v => { el('line', {x1: left, x2: width - right, y1: y(v), y2: y(v), class: v === 0 ? 'zero' : 'grid'}, svg); text(svg, left - 8, y(v) + 4, fmt.short(v), {class: 'axis', 'text-anchor': 'end'}); });
     const shown = labelled(labels.length, Math.ceil(labels.length / Math.max(2, Math.floor((width - left - right) / 56))));
-    labels.forEach((l, i) => { if (shown.has(i)) text(svg, x(i), height - 8, l, {class: 'axis', 'text-anchor': i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle'}); });
+    labels.forEach((l, i) => { if (shown.has(i)) text(svg, x(i), height - ah * 0.3, l, {class: 'axis', 'text-anchor': i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle'}); });
     if (targetText) {
       el('line', {x1: left, x2: width - right + 4, y1: y(spec.target), y2: y(spec.target), class: 'target'}, svg);
     }
@@ -348,7 +435,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     const scrub = el('g', {class: 'scrub', visibility: 'hidden'}, svg), rule = el('line', {y1: top, y2: height - bottom, class: 'scrub-rule'}, scrub);
     const tip = el('text', {class: 'tip', y: top + 10}, scrub);
     svg.addEventListener('pointermove', e => {
-      const box = svg.getBoundingClientRect(), i = Math.round(scale(left, width - right, 0, labels.length - 1)(e.clientX - box.left));
+      const box = svg.getBoundingClientRect(), i = Math.round(scale(left, width - right, 0, labels.length - 1)((e.clientX - box.left) * width / box.width));   // slides are scaled
       if (i < 0 || i >= labels.length) return scrub.setAttribute('visibility', 'hidden');
       scrub.setAttribute('visibility', 'visible'); rule.setAttribute('x1', x(i)); rule.setAttribute('x2', x(i));
       tip.textContent = labels[i] + '  ' + series.map(s => (series.length > 1 ? s.name + ' ' : '') + fmt.exact(s.values[i])).join('   ');
@@ -363,10 +450,10 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
   function columns(figure, spec, fmt) {
     const labels = spec.labels || [], values = spec.values || [];
     const ys = ticks(Math.min(0, ...values), Math.max(...values, spec.target ?? 0));
-    const {svg, width, height} = frame(figure, figure.clientWidth < 480 ? 200 : 240);
+    const {svg, width, height} = frame(figure, plotHeight(figure));
     figure.appendChild(svg);
     const targetText = spec.target !== undefined ? (spec.targetLabel || 'Target') + ' ' + fmt.short(spec.target) : '';
-    const left = Math.max(...ys.map(v => measure(svg, fmt.short(v), 'axis'))) + 10, top = 12, bottom = 28;
+    const left = Math.max(...ys.map(v => measure(svg, fmt.short(v), 'axis'))) + 10, top = 12, ah = axisHeight(svg), bottom = Math.round(ah + 13);
     const right = targetText ? measure(svg, targetText, 'axis') + 14 : 8;
     const y = scale(ys[0], ys.at(-1), height - bottom, top), band = (width - left - right) / values.length, gap = Math.min(8, band * 0.25);
     ys.forEach(v => { el('line', {x1: left, x2: width - right, y1: y(v), y2: y(v), class: v === 0 ? 'zero' : 'grid'}, svg); text(svg, left - 8, y(v) + 4, fmt.short(v), {class: 'axis', 'text-anchor': 'end'}); });
@@ -379,7 +466,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
       const tone = flagged ? ' flagged' : spec.flag ? ' muted' : spec.highlight === undefined ? '' : spec.highlight === i ? ' lit' : ' muted';
       const bar = el('rect', {x: x0, y: Math.min(y(v), y(0)), width: band - gap, height: Math.max(1, h), rx: 2, class: 'col' + tone}, svg);
       el('title', {}, bar).textContent = (labels[i] || '') + ' ' + fmt.exact(v);
-      if (shown.has(i)) text(svg, x0 + (band - gap) / 2, height - 8, labels[i] || '', {class: 'axis', 'text-anchor': 'middle'});
+      if (shown.has(i)) text(svg, x0 + (band - gap) / 2, height - ah * 0.3, labels[i] || '', {class: 'axis', 'text-anchor': 'middle'});
     });
     if (targetText) {
       el('line', {x1: left, x2: width - right + 4, y1: y(spec.target), y2: y(spec.target), class: 'target'}, svg);
@@ -464,14 +551,13 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
   });
   // Pages that change their data (sliders, toggles) rewrite the JSON and call AmbulandoCharts.draw(figure).
   window.AmbulandoCharts = {draw: figure => { if (!figures.includes(figure)) figures.push(figure); drawAll(); }};
-  let width = 0;
-  // Redraw on width changes only, in the next frame: drawing inside the callback would change the height it reports.
-  let pending = 0;
-  new ResizeObserver(() => {
-    if (document.body.clientWidth === width || pending) return;
-    pending = requestAnimationFrame(() => { pending = 0; width = document.body.clientWidth; drawAll(); });
-  }).observe(document.body);
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(drawAll);
+  // Every redraw runs as its own task. Drawing changes the page's height, and a draw that lands while the
+  // ResizeObserver is delivering (fonts.ready resolves as a microtask, which can run then) raises a loop error.
+  // A timer, not requestAnimationFrame: frames off screen get no animation frames, so charts there never drew.
+  let width = 0, pending = 0;
+  const schedule = () => { pending ||= setTimeout(() => { pending = 0; width = document.body.clientWidth; drawAll(); }); };
+  new ResizeObserver(() => { if (document.body.clientWidth !== width) schedule(); }).observe(document.body);   // width changes only
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(schedule);
 })();
 </script>
 </body>

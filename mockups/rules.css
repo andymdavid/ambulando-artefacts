@@ -6,6 +6,3 @@ th { color: var(--fg-2); border-bottom: 1.5px solid var(--fg); }
 .callout { border: 0; border-radius: 4px; }
 .callout.note { --tone-bg: color-mix(in srgb, var(--data) 22%, var(--bg)); }
 .stat .value { font-size: 30px; letter-spacing: -0.03em; }
-.slide.divider { background: #111111; border-color: #111111; }
-.slide h2 { padding-bottom: 24px; border-bottom: 3px solid var(--fg); }
-.slide.divider h2 { border-bottom-color: #F7F8F8; }
