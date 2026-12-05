@@ -1,4 +1,4 @@
-/* Ambulando artefact charts 0.2: inline SVG from data in the page; no libraries, no network.
+/* Ambulando artefact charts 0.3: inline SVG from data in the page; no libraries, no network.
    Markup: a figure with class "chart" holding a JSON script (type application/json) with the chart's data, then
    a figcaption saying what the chart shows. Types: line, columns, bars, bullet, share, waterfall, dots. Sparklines are
    <span class="spark" data-values="12 15 14 18"></span>, inside a table cell or next to a figure. Colours come
