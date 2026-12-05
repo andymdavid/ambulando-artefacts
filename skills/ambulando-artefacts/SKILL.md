@@ -60,7 +60,7 @@ charts. Don't write your own CSS for anything the kit covers; that is how artefa
 
    It renders the page at 420 and 980px, light and dark, lists what to fix, and saves screenshots. **Open and look
    at every screenshot**: the checker catches mistakes, not whether the page reads well or the eye lands on the
-   point. Fix what you see. **Blocking** findings (something
+   point. Fix what you see. The top of `scripts/check.py` lists what it checks and what it can't. **Blocking** findings (something
    loaded from a URL, a file over 5MB) must be fixed. **Warnings** are craft problems: fix them in the draft,
    assemble and check again. After two rounds, save anyway and say in the thread what's left; the person always
    gets the artefact. If the check can't render (no browser), it says so and runs text checks only.
