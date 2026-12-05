@@ -65,7 +65,6 @@
     labels.forEach((l, i) => { if (shown.has(i)) text(svg, x(i), height - 8, l, {class: 'axis', 'text-anchor': i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle'}); });
     if (targetText) {
       el('line', {x1: left, x2: width - right + 4, y1: y(spec.target), y2: y(spec.target), class: 'target'}, svg);
-      text(svg, width - right + 8, y(spec.target) + 4, targetText, {class: 'axis target-label'});
     }
     const path = (values, from, to) => values.slice(from, to + 1).map((v, k) => v === null ? null : [x(from + k), y(v)]).filter(Boolean).map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
     [...series].sort((a, b) => (b.compare ? 1 : 0) - (a.compare ? 1 : 0)).forEach(s => {
@@ -81,6 +80,12 @@
       const i = main.values.length - 1;
       el('circle', {cx: x(i), cy: y(main.values[i]), r: 3.5, class: 'dot'}, svg);
       text(svg, x(i) + 8, y(main.values[i]) + 4, fmt.short(main.values[i]), {class: 'end'});
+    }
+    if (targetText) {
+      // Both labels sit in the right margin: move the target's clear of the end value when they meet.
+      const endY = main ? y(main.values.at(-1)) : -99, ty = y(spec.target);
+      const labelY = Math.abs(ty - endY) >= 16 ? ty : ty <= endY ? endY - 16 : endY + 16;
+      text(svg, width - right + 8, labelY + 4, targetText, {class: 'axis target-label'});
     }
     // Hover: the values at the nearest point.
     const scrub = el('g', {class: 'scrub', visibility: 'hidden'}, svg), rule = el('line', {y1: top, y2: height - bottom, class: 'scrub-rule'}, scrub);
@@ -114,7 +119,7 @@
       // flag: "above" or "below" marks the columns on the wrong side of the target, so the problem is what stands out.
       const flagged = spec.target !== undefined && ((spec.flag === 'above' && v > spec.target) || (spec.flag === 'below' && v < spec.target));
       // With a flag set, the rest stay quiet: colour only where something needs attention.
-      const tone = flagged ? ' flagged' : spec.flag ? ' muted' : spec.highlight === undefined || spec.highlight === i ? '' : ' muted';
+      const tone = flagged ? ' flagged' : spec.flag ? ' muted' : spec.highlight === undefined ? '' : spec.highlight === i ? ' lit' : ' muted';
       const bar = el('rect', {x: x0, y: Math.min(y(v), y(0)), width: band - gap, height: Math.max(1, h), rx: 2, class: 'col' + tone}, svg);
       el('title', {}, bar).textContent = (labels[i] || '') + ' ' + fmt.exact(v);
       if (shown.has(i)) text(svg, x0 + (band - gap) / 2, height - 8, labels[i] || '', {class: 'axis', 'text-anchor': 'middle'});
@@ -136,10 +141,10 @@
     const valueW = Math.max(...rows.map(r => measure(svg, fmt.short(r.value), 'value'))) + 10;
     const max = Math.max(...rows.map(r => r.value), spec.target ?? 0), x = scale(0, max || 1, labelW, width - valueW);
     rows.forEach((r, i) => {
-      const yy = i * rowH + 2, lit = spec.highlight === undefined || spec.highlight === r.label;
+      const yy = i * rowH + 2, tone = spec.highlight === undefined ? '' : spec.highlight === r.label ? ' lit' : ' muted';
       const label = text(svg, 0, yy + 19, r.label, {class: 'label'});
       while (label.getComputedTextLength() > labelW - 12 && label.textContent.length > 4) label.textContent = label.textContent.slice(0, -2) + '…';
-      el('rect', {x: labelW, y: yy + 7, width: Math.max(1, x(r.value) - labelW), height: 16, rx: 2, class: 'col' + (lit ? '' : ' muted')}, svg);
+      el('rect', {x: labelW, y: yy + 7, width: Math.max(1, x(r.value) - labelW), height: 16, rx: 2, class: 'col' + tone}, svg);
       text(svg, x(r.value) + 6, yy + 19, fmt.short(r.value), {class: 'value'});
     });
     if (spec.target !== undefined) el('line', {x1: x(spec.target), x2: x(spec.target), y1: 0, y2: rows.length * rowH + 4, class: 'target'}, svg);
@@ -179,6 +184,7 @@
     const caption = figure.querySelector('figcaption');
     const key = kind(figure, spec, fmt);
     const svg = figure.querySelector('.chart-svg');
+    svg.classList.add(spec.type);
     svg.setAttribute('aria-label', (caption ? caption.textContent.trim() + '. ' : '') + (spec.summary || ''));
     if (caption) figure.appendChild(caption);
     if (key.length) {

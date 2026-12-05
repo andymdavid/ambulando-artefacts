@@ -28,6 +28,9 @@
   <div class="group" id="themes">
     <button data-theme="" aria-pressed="true">System</button><button data-theme="light" aria-pressed="false">Light</button><button data-theme="dark" aria-pressed="false">Dark</button>
   </div>
+  <div class="group" id="palettes">
+    <button data-palette="" aria-pressed="true">A · Current</button><button data-palette="lilac" aria-pressed="false">B · Lilac</button><button data-palette="lilac rules" aria-pressed="false">C · Lilac + rules</button>
+  </div>
   <span class="note">Sample content. Each frame runs under the app's artefact sandbox policy. Serve over http for the theme switch: <code>python3 -m http.server</code></span>
 </header>
 <main>
@@ -40,7 +43,19 @@
   let current = location.hash.slice(1) in examples ? location.hash.slice(1) : 'report';
   let theme = '';   // '' follows the system appearance, as the app's web view does
   const applyTheme = f => { try { const root = f.contentDocument.documentElement; theme ? root.dataset.theme = theme : delete root.dataset.theme; } catch (e) {} };
-  frames.forEach(f => f.addEventListener('load', () => applyTheme(f)));
+  let palette = new URLSearchParams(location.search).get('palette') || '';   // mockups layered over the kit
+  const css = {};
+  const sheet = name => css[name] ??= fetch('mockups/' + (name === 'lilac' ? 'palette-lilac' : name) + '.css').then(r => r.text());
+  async function applyPalette(f) {
+    const text = (await Promise.all(palette.split(' ').filter(Boolean).map(sheet))).join('\n');
+    try { const d = f.contentDocument; let s = d.getElementById('mockup'); if (!s) { s = d.createElement('style'); s.id = 'mockup'; d.head.append(s); } s.textContent = text; } catch (e) {}
+  }
+  frames.forEach(f => f.addEventListener('load', () => { applyTheme(f); applyPalette(f); }));
+  document.querySelectorAll('#palettes button').forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.palette === palette);
+    b.onclick = () => { palette = b.dataset.palette; frames.forEach(applyPalette);
+      document.querySelectorAll('#palettes button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  });
   function load() {
     frames.forEach(f => f.src = 'examples/' + current + '.html');
     document.querySelectorAll('#examples button').forEach(b => b.setAttribute('aria-pressed', b.dataset.example === current));
