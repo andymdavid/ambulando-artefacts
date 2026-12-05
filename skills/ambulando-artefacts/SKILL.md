@@ -46,7 +46,9 @@ view, light or dark, in a narrow panel (about 420px) or a full window, on Mac, i
    python3 <skill>/scripts/check.py artefact.html --shots shots/
    ```
 
-   It renders the page at 420 and 980px, light and dark, lists problems, and saves screenshots. **Look at every
+   It renders the page at 420 and 980px, light and dark, lists problems, and saves screenshots (a screen at a time).
+   Rendering needs Playwright's WebKit (`pip install playwright && python3 -m playwright install webkit`) or an
+   installed Chrome; without either it runs text checks only and says so. **Look at every
    screenshot**: the checks catch mistakes, not whether it looks good. **Blocking** findings (something loaded from a
    URL, a file over 5MB) must be fixed. Fix warnings and what you see in the draft, assemble and check again. After two
    rounds, save anyway; the person always gets the artefact. The top of `scripts/check.py` lists what it checks.

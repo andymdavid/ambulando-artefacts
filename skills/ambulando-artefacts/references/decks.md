@@ -19,9 +19,12 @@ Sizes inside a slide are at 1920 wide: body 38px, `h2` 72px. Nothing below 24px 
 
 ## Grounds
 
-- `.slide.cover`: the lilac field, for the opening slide; `h1` and a `.sub` line.
-- `.slide` (paper): most slides.
-- `.slide.ink`: a near-black slide, for a break or a statement.
+Three backgrounds; any slide, the first included, can use any of them.
+
+- `.slide` (paper): the default.
+- `.slide.cover`: the lilac field, with the title set at the foot of the slide.
+- `.slide.ink`: near-black, the same in both modes. For a dark element on a paper slide, use `--block` /
+  `--on-block`, which stay visible in dark mode; `--ink` disappears there.
 
 ## Layouts
 
@@ -49,8 +52,9 @@ Sizes inside a slide are at 1920 wide: body 38px, `h2` 72px. Nothing below 24px 
 value beside a block that can't hold it. Keep values short (about six characters). Check the reading view: blocks
 get narrow there.
 
-Your own visuals work on slides too (a timeline, one dot per person, a map); size them in slide pixels and give them
-a narrow-view version.
+Your own visuals work on slides too (a timeline, one dot per person, a map); size them in slide pixels, keep them
+inside the slide's padding, and give them a narrow-view version. Charts grow with the slide; set `--chart-height`
+on a line or columns chart to make it taller.
 
 ## Composing
 

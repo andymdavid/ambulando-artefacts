@@ -46,7 +46,8 @@ that invites edits.
 </div>
 ```
 
-`.stats` lays out two to four figures; `.tiles` makes them cards; `.accent` (lilac) sets one apart. `.delta` is a
+`.stats` lays out two to four figures; without `.tiles` they sit on the page as a row of label, number and note
+with no cards. `.tiles` makes them cards; `.accent` (lilac) sets one apart. `.delta` is a
 change pill: `.good`, `.bad`, or plain. A sparkline (`.spark`) sits under the figure.
 
 ## Callouts and blocks

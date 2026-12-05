@@ -143,9 +143,9 @@
       if (shown.has(i)) text(svg, x0 + w / 2, height - ah * 0.3, labels[i] || '', {class: 'axis', 'text-anchor': 'middle'});
       if (flagged || tone === ' lit') marks.push(i);
     });
-    // Values: on the flagged or highlighted columns, else on the last; "values": "all" labels every column that has room.
-    const labelled_ = spec.values === 'all' ? values.map((_, i) => i) : marks.length ? marks : [values.length - 1];
-    labelled_.forEach(i => { const w = band - gap, t = fmt.short(values[i]); if (spec.values === 'all' && measure(svg, t, 'value') > w + 6) return;
+    // Values: on the flagged or highlighted columns, else on the last; "show": "all" labels every column that has room.
+    const labelled_ = spec.show === 'all' ? values.map((_, i) => i) : marks.length ? marks : [values.length - 1];
+    labelled_.forEach(i => { const w = band - gap, t = fmt.short(values[i]); if (spec.show === 'all' && measure(svg, t, 'value') > w + 6) return;
       text(svg, left + i * band + gap / 2 + w / 2, Math.min(y(values[i]), y(0)) - 6 * u, t, {class: 'value', 'text-anchor': 'middle'}); });
     if (targetText) {
       el('line', {x1: left, x2: width - right + 4, y1: y(spec.target), y2: y(spec.target), class: 'target'}, svg);
@@ -293,35 +293,39 @@
   // Dots: one dot per person (or item) for small counts, so "3 of 8" is seen, not computed. rows: [{label,
   // parts: [[name, count], …]}]; parts take the share colours in order; highlight / flag as in share. Up to about 40.
   function dots(figure, spec, fmt) {
-    const rows = spec.rows || [], u = unitOf(figure), r = 8 * u, step = 22 * u;
-    const width0 = Math.max(240, figure.clientWidth), perLine = Math.max(1, Math.floor((width0 - 8 * u) / step));
+    const rows = spec.rows || [], u0 = unitOf(figure), width0 = Math.max(240, figure.clientWidth);
+    // Dots grow to use the width (up to 3×), leaving room for the counts after the longest row; text stays at type size.
+    const most = Math.max(1, ...rows.map(row => row.parts.reduce((t, p) => t + p[1], 0)));
+    const k = Math.max(1, Math.min(3, (width0 * 0.6) / (most * 22 * u0)));
+    const r = 8 * u0 * k, step = 22 * u0 * k, perLine = Math.max(1, Math.floor((width0 - 8 * u0) / step)), top = 26 * u0;
     const totals = rows.map(row => row.parts.reduce((t, p) => t + p[1], 0));
-    // Each row: its label, the dots (wrapping), then the counts beside the last dot or on a line of their own.
-    const heights = totals.map(n => 30 * u + Math.ceil(Math.max(n, 1) / perLine) * step + (n % perLine && n % perLine < perLine - 6 ? 0 : step) + 10 * u);
+    const besideOk = n => n % perLine && n % perLine < perLine - 6 / k;
+    const heights = totals.map(n => top + Math.ceil(Math.max(n, 1) / perLine) * step + (besideOk(n) ? 0 : 22 * u0) + 12 * u0);
     const {svg, width} = frame(figure, heights.reduce((a, b) => a + b, 0));
     figure.appendChild(svg);
     const flags = [].concat(spec.flag ?? []), toneOf = name => flags.includes(name) ? ' flagged' : spec.highlight === name ? ' lit' : '';
     const names = [];
     let yy = 0;
     rows.forEach((row, i) => {
-      text(svg, 0, yy + 16 * u, row.label, {class: 'label'});
+      text(svg, 0, yy + 16 * u0, row.label, {class: 'label'});
       let n = 0;
       row.parts.forEach(([name, count]) => {
         if (!names.includes(name)) names.push(name);
         for (let c = 0; c < count; c++, n++) {
-          const dot = el('circle', {cx: r + (n % perLine) * step, cy: yy + 36 * u + Math.floor(n / perLine) * step, r, class: 'seg s' + Math.min(names.indexOf(name), 4) + toneOf(name)}, svg);
+          const dot = el('circle', {cx: r + (n % perLine) * step, cy: yy + top + r + Math.floor(n / perLine) * step, r, class: 'seg s' + Math.min(names.indexOf(name), 4) + toneOf(name)}, svg);
           el('title', {}, dot).textContent = name;
         }
       });
       const counts = row.parts.filter(p => p[1]).map(p => p[1] + ' ' + p[0].toLowerCase()).join(', ');
-      const last = n % perLine, beside = last && last < perLine - 6 && last * step + 8 * u + measure(svg, counts, 'value') <= width;
-      const line = Math.floor((Math.max(n, 1) - 1) / perLine);
-      text(svg, beside ? last * step + 8 * u : 0, yy + 36 * u + (beside ? line : line + 1) * step + 4.5 * u, counts, {class: 'value'});
+      const last = n % perLine, lines = Math.ceil(Math.max(n, 1) / perLine);
+      const beside = besideOk(n) && last * step + 8 * u0 + measure(svg, counts, 'value') <= width;
+      if (beside) text(svg, last * step + 8 * u0, yy + top + (lines - 1) * step + r + 4.5 * u0, counts, {class: 'value'});
+      else text(svg, 0, yy + top + lines * step + 14 * u0, counts, {class: 'value'});
       yy += heights[i];
     });
     const legend = document.createElement('div');
     legend.className = 'chart-key parts';
-    names.forEach((name, k) => { const s = document.createElement('span'); s.dataset.k = Math.min(k, 4); const t = toneOf(name).trim(); if (t) s.className = t; s.textContent = name; legend.appendChild(s); });
+    names.forEach((name, n) => { const s = document.createElement('span'); s.dataset.k = Math.min(n, 4); const t = toneOf(name).trim(); if (t) s.className = t; s.textContent = name; legend.appendChild(s); });
     figure.appendChild(legend);
     return [];
   }

@@ -21,7 +21,7 @@ literal colours: tokens switch with light and dark, literals don't (the checker 
 | `--data-line` | violet: lines, caps on bars, the highlighted item, emphasis |
 | `--line-2`, `--line-3` | teal and green: a second and third series |
 | `--quiet` | teal-grey: a comparison or baseline (last year, the plan) |
-| `--attn` | orange: what needs attention. Only that |
+| `--attn` | orange: what needs attention, for shapes only (it fails contrast as text); orange text uses `--warn` |
 | `--cat-1` … `--cat-5` | parts of a whole, in order |
 | `--sage-1` … `--sage-3` | quiet bands and ranges |
 | `--ok`, `--warn`, `--risk`, `--info` | text in a status colour; each has a `-bg` tint |

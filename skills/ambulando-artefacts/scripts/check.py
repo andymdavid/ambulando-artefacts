@@ -3,8 +3,8 @@
 
     python3 scripts/check.py artefact.html [--shots DIR] [--json] [--static] [--engine webkit|chrome]
 
---shots DIR saves screenshots (the page at 980 light and dark and 420; a deck slide by slide, plus its 420 reading
-view). Look at them: the checks catch mistakes, not whether the page reads well.
+--shots DIR saves screenshots a screen at a time (the page at 980 and 420, light and dark; a deck slide by slide at
+980, plus its reading view at 420). Look at them: the checks catch mistakes, not whether the page reads well.
 
 Two kinds of finding:
   BLOCKING  the artefact would break in Ambulando (a resource it can't load, or too large). Fix, then save.
@@ -180,6 +180,11 @@ function frameChecks(w, d) {
     const sr = slide.getBoundingClientRect();
     const over = [...slide.querySelectorAll('*')].find(el => { const r = el.getBoundingClientRect(); return r.width && (r.bottom > sr.bottom + 1 || r.right > sr.right + 1); });
     if (over) add('slide-overflow', 'Slide ' + (i + 1) + ' has content past its edge. Split it into two slides.', over);
+    else if (slide.offsetWidth === 1920) {   // on the stage: content stays inside the slide's padding
+      const k = sr.width / 1920, ps = cs(slide), right = sr.right - px(ps.paddingRight) * k + 2, bottom = sr.bottom - px(ps.paddingBottom) * k + 2;
+      const intoMargin = [...slide.querySelectorAll('*')].find(el => !el.closest('.notes') && (r => r.width && (r.right > right || r.bottom > bottom))(el.getBoundingClientRect()));
+      if (intoMargin) add('slide-margin', 'Slide ' + (i + 1) + ' has content running into its margin. Make it smaller or split the slide.', intoMargin);
+    }
   });
 
   // Clipped boxes (text cut off by overflow: hidden).
@@ -215,6 +220,15 @@ function frameChecks(w, d) {
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const hex = c => '#' + c.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
 
+  // Name colours by the kit token that produces them, so a warning says which token to change.
+  const tokenNames = {};
+  ['--bg','--surface','--fill','--raised','--fg','--fg-2','--muted','--faint','--border','--border-strong','--primary','--link','--accent-bg','--accent-fg',
+   '--ok','--ok-bg','--warn','--warn-bg','--attn','--risk','--risk-bg','--info','--info-bg','--data','--data-soft','--data-line','--line-2','--line-3',
+   '--quiet','--field','--ink','--on-ink','--on-ink-2','--block','--on-block','--on-block-2'].forEach(t => {
+    const probe = d.createElement('i'); probe.style.color = 'var(' + t + ')'; d.body.appendChild(probe);
+    const c = parse(cs(probe).color); probe.remove(); if (c) tokenNames[hex(c)] ??= t;
+  });
+  const named = h => tokenNames[h] ? h + ' ' + tokenNames[h] : h;
   const walker = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT, {acceptNode: n => n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT});
   const checked = new Set();
   let dotted = 0;
@@ -226,7 +240,7 @@ function frameChecks(w, d) {
     const fg = parse(s.color), bg = background(el);
     if (fg && bg) {
       const r = ratio(blend(fg, bg), bg), large = size >= 24 || (size >= 18.66 && weight >= 700);
-      if (r < (large ? 3 : 4.5)) add('low-contrast', r.toFixed(1) + ':1 for ' + Math.round(size) + 'px text (' + hex(blend(fg, bg)) + ' on ' + hex(bg) + '); needs ' + (large ? '3' : '4.5') + ':1.', el);
+      if (r < (large ? 3 : 4.5)) add('low-contrast', r.toFixed(1) + ':1 for ' + Math.round(size) + 'px text (' + named(hex(blend(fg, bg))) + ' on ' + named(hex(bg)) + '); needs ' + (large ? '3' : '4.5') + ':1.', el);
     }
     if (!inSlide(el) && size < 12) add('tiny-text', Math.round(size) + 'px text; 12px is the smallest the kit uses.', el);
     if (s.textTransform === 'uppercase' && px(s.letterSpacing) > 0.05 * size && n.textContent.trim().length < 40) add('tracked-caps', 'Small spaced capitals as a label are a generated-page tell. Use sentence case.', el);
@@ -400,27 +414,30 @@ def merge_frames(findings: list) -> list:
 
 
 def screenshots(path: Path, out: Path) -> list:
-    """PNG files of the artefact as people see it, for the agent to look at: the page at 980 (light and dark) and 420,
-    or each slide of a deck at 980 plus the 420 reading view. WebKit through Playwright only."""
+    """PNG files of the artefact as people see it, a screen at a time so each is readable: the page at 980 and 420, light
+    and dark (a deck slide by slide at 980, and its reading view at 420). WebKit through Playwright only."""
     from playwright.sync_api import sync_playwright
     out.mkdir(parents=True, exist_ok=True)
     saved = []
     with sync_playwright() as pw:
         browser = pw.webkit.launch()
         try:
-            for width, scheme in [(980, 'light'), (980, 'dark'), (420, 'light')]:
-                tab = browser.new_page(viewport={'width': width, 'height': 800}, color_scheme=scheme)
+            for width, height, scheme in [(980, 800, 'light'), (980, 800, 'dark'), (420, 860, 'light'), (420, 860, 'dark')]:
+                tab = browser.new_page(viewport={'width': width, 'height': height}, color_scheme=scheme)
                 tab.goto(path.resolve().as_uri())
                 tab.wait_for_timeout(600)
                 slides = tab.evaluate("document.querySelectorAll('.deck .slide').length")
                 if slides and width > 640:
                     for i in range(slides):
-                        f = out / f'{path.stem}-slide{i + 1}-{scheme}.png'
+                        f = out / f'{path.stem}-{width}-{scheme}-slide{i + 1}.png'
                         tab.screenshot(path=str(f)); saved.append(f)
                         tab.keyboard.press('ArrowRight'); tab.wait_for_timeout(250)
                 else:
-                    f = out / f'{path.stem}-{width}-{scheme}.png'
-                    tab.screenshot(path=str(f), full_page=True); saved.append(f)
+                    total = tab.evaluate('document.documentElement.scrollHeight')
+                    for n, top in enumerate(range(0, total, height - 60), 1):   # screens overlap a little
+                        f = out / f'{path.stem}-{width}-{scheme}-{n}.png'
+                        tab.screenshot(path=str(f), clip={'x': 0, 'y': top, 'width': width, 'height': min(height, total - top)}, full_page=True)
+                        saved.append(f)
                 tab.close()
         finally:
             browser.close()

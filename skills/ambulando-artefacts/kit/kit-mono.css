@@ -201,7 +201,7 @@ caption { caption-side: bottom; text-align: left; font-size: 12px; color: var(--
 .chart-svg .scrub-rule { stroke: var(--border-strong); }
 .chart-svg .tip { fill: var(--fg); font-size: 12px; font-weight: 500; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
 .chart-key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: 12px; color: var(--muted); margin-bottom: var(--s2); }
-.chart-key span::before { content: ''; display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--data-line); vertical-align: middle; margin-right: 6px; }
+.chart-key span::before { content: ''; display: inline-block; width: 16px; height: 0; border-top: 3px solid var(--data-line); vertical-align: middle; margin-right: 6px; }
 .chart-key span.s1::before { border-top-color: var(--line-2); } .chart-key span.s2::before { border-top-color: var(--line-3); }
 .chart-key span.compare::before { border-top: 1.5px dashed var(--quiet); }
 .chart-key span.swatch::before { width: 10px; height: 10px; border: 0; border-radius: 2px; background: var(--data); vertical-align: -1px; }
@@ -330,7 +330,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 .slide .big-number.attn { color: var(--warn); }   /* orange as text: the readable shade */ .slide .big-number .unit { font-size: 0.4em; letter-spacing: -0.02em; margin-left: 0.08em; }
 .slide .big-number + p { margin-top: 32px; }
 /* Charts on a slide: larger type and a taller plot. */
-.slide .chart { --chart-height: 520; margin-top: 48px; }
+.slide .chart { --chart-height: 440; margin-top: 48px; }
 .slide .chart-svg .axis, .slide .chart-svg .label { font-size: 24px; }
 .slide .chart-svg .value, .slide .chart-svg .end, .slide .chart-svg .tip { font-size: 26px; }
 .slide .chart-svg .series { stroke-width: 4; } .slide .chart-svg .grid, .slide .chart-svg .zero { stroke-width: 2; }

@@ -43,7 +43,7 @@ lets the axis start above zero.
 
 **columns**: `"labels"`, `"values"`, from zero. `"target"`, `"targetLabel"` (the value is appended); `"flag": "above"`
 or `"below"` turns columns past the target orange. `"highlight": index` makes one solid and the rest pale. Flagged or
-highlighted columns show their values, otherwise the last; `"values": "all"` labels every column with room.
+highlighted columns show their values, otherwise the last; `"show": "all"` labels every column with room.
 
 **bars**: `"items": [["Label", value], …]`, longest first (`"sort": false` keeps your order). `"highlight": "Label"`
 (violet), `"flag": "Label"` or a list (orange). Paired: `[["Label", value, previous], …]` with `"name"` and
@@ -54,7 +54,7 @@ change; `"change": "pts"` writes it in points when the values are percentages.
 `"highlight"`, `"flag"`, `"decimals"`, `"counts": true` (counts instead of percentages). Up to five parts.
 
 **dots**: `"rows": [{"label", "parts": [["Agree", 3], ["Disagree", 5]]}]`. One dot per item, coloured by part;
-`"highlight"`, `"flag"`. Up to about 40 per row.
+`"highlight"`, `"flag"`. Dots grow to use the width (up to three times their small size). Up to about 40 per row.
 
 **bullet**: `"items": [{"label", "value", "target", "bands": [poor, fair], "max", "format"}]`.
 
