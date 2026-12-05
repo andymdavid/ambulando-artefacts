@@ -35,7 +35,7 @@ FACES = [
 
 
 def subset_woff2(path: Path) -> bytes:
-    font = TTFont(path)
+    font = TTFont(path, recalcTimestamp=False)   # same input, same bytes
     options = subset.Options()
     options.flavor = 'woff2'
     options.layout_features = FEATURES
