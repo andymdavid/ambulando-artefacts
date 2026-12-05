@@ -6,6 +6,7 @@
   --data: #CDABFE; --data-strong: #9F7FEA; --data-line: #6E56CF;
   --attn: #FE7141; --warn: #A63F0C; --warn-bg: #FFEEE6; --warn-fill: #FE7141;
   --quiet: #7BA2AD; --sage-1: #C8D5C2; --sage-2: #DCE5D9; --sage-3: #EDF2EB;
+  --cat-1: #CDABFE; --cat-2: #7BA2AD; --cat-3: #C8D5C2; --cat-4: #597E87; --cat-5: #E4E2DE;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -13,6 +14,7 @@
     --data: #C4A6FB; --data-strong: #B79AF7; --data-line: #CDABFE;
     --attn: #FE7141; --warn: #FF9F7A; --warn-bg: #3D2016; --warn-fill: #FE7141;
     --quiet: #7BA2AD; --sage-1: #3A4A3E; --sage-2: #2A352D; --sage-3: #1E2621;
+    --cat-1: #C4A6FB; --cat-2: #7BA2AD; --cat-3: #8FA88C; --cat-4: #4E6E76; --cat-5: #3A3A40;
   }
 }
 :root[data-theme="dark"] {
@@ -20,11 +22,15 @@
   --data: #C4A6FB; --data-strong: #B79AF7; --data-line: #CDABFE;
   --attn: #FE7141; --warn: #FF9F7A; --warn-bg: #3D2016; --warn-fill: #FE7141;
   --quiet: #7BA2AD; --sage-1: #3A4A3E; --sage-2: #2A352D; --sage-3: #1E2621;
+  --cat-1: #C4A6FB; --cat-2: #7BA2AD; --cat-3: #8FA88C; --cat-4: #4E6E76; --cat-5: #3A3A40;
 }
 
 /* Charts: lilac shapes, a violet line, orange only for the flagged or highlighted item. */
 .chart-svg .col, .chart-svg .col.muted { fill: var(--data); }
-.chart-svg .col.lit, .chart-svg .col.flagged { fill: var(--attn); }
+.chart-svg .col.lit, .chart-svg .col.flagged, .chart-svg .col.bad, .chart-svg .seg.lit { fill: var(--attn); }
+.chart-key.parts span.lit::before { background: var(--attn); }
+.chart-svg .col.total { fill: var(--fg); } .chart-svg .col.good { fill: var(--data); }
+.spark-svg .line { stroke: var(--data-line); } .spark-svg .dot, .spark-svg .area { fill: var(--data-line); }
 .chart-svg .series { stroke: var(--data-line); }
 .chart-svg .dot { fill: var(--data-line); }
 .chart-svg .series.compare { stroke: var(--quiet); }

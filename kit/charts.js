@@ -1,7 +1,8 @@
 /* Ambulando artefact charts 0.2: inline SVG from data in the page; no libraries, no network.
    Markup: a figure with class "chart" holding a JSON script (type application/json) with the chart's data, then
-   a figcaption saying what the chart shows. Types: line, columns, bars, bullet. Colours come from the kit's tokens,
-   so charts follow light and dark mode. (No closing script tag in this comment: it would end the script early.) */
+   a figcaption saying what the chart shows. Types: line, columns, bars, bullet, share, waterfall. Sparklines are
+   <span class="spark" data-values="12 15 14 18"></span>, inside a table cell or next to a figure. Colours come
+   from the kit's tokens, so charts follow light and dark mode. (No closing script tag in this comment: it would end the script early.) */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const el = (name, attrs = {}, parent) => {
@@ -22,11 +23,14 @@
     if (a >= 1e3) return truncate(v / 1e3, 1) + 'k';
     return String(Math.round(v * 100) / 100);
   };
+  // No value is a dash, never 0. Negatives take a real minus before the prefix: −£600, not £-600.
   const formatter = spec => {
     const pre = spec.prefix || '', suf = spec.suffix || '';
-    const exact = v => v === null || v === undefined ? '—' : pre + Number(v).toLocaleString('en-GB', {maximumFractionDigits: spec.decimals ?? 2}) + suf;
-    const short = v => v === null || v === undefined ? '—' : pre + compact(v) + suf;
-    return {exact, short};
+    const out = (v, body, plus) => v === null || v === undefined ? '—' : (v < 0 ? '−' : plus && v > 0 ? '+' : '') + pre + body(Math.abs(v)) + suf;
+    const exact = v => out(v, a => Number(a).toLocaleString('en-GB', {maximumFractionDigits: spec.decimals ?? 2}));
+    const short = v => out(v, compact);
+    const signed = v => out(v, compact, true);   // a change: +£2.4k, −£600
+    return {exact, short, signed};
   };
 
   // Axis: a few round ticks.
@@ -174,7 +178,81 @@
     return [];
   }
 
-  const TYPES = {line, columns, bars, bullet};
+  // Share: how a whole splits, as one bar per row (a pie's job, readably). parts: [[name, value], …], or rows:
+  // [{label, parts}] to compare splits. Parts keep their order; the share labels sit above the segments that fit them.
+  function share(figure, spec, fmt) {
+    const rows = spec.rows || [{label: '', parts: spec.parts || []}], names = rows[0].parts.map(p => p[0]);
+    const barH = rows.length > 1 ? 28 : 40, rowH = barH + 26, {svg, width} = frame(figure, rows.length * rowH + 2);
+    figure.appendChild(svg);
+    const labelW = rows.some(r => r.label) ? Math.min(width * 0.3, Math.max(...rows.map(r => measure(svg, r.label, 'label'))) + 12) : 0;
+    const pct = v => Math.round(v * 100) + '%';
+    rows.forEach((r, i) => {
+      const total = r.parts.reduce((t, p) => t + p[1], 0) || 1, x = scale(0, total, labelW, width), yy = i * rowH + 22;
+      if (r.label) text(svg, 0, yy + barH / 2 + 5, r.label, {class: 'label'});
+      let at = 0;
+      r.parts.forEach(([name, v], k) => {
+        const x0 = x(at), w = x(at + v) - x0, tone = spec.highlight === undefined ? '' : spec.highlight === name ? ' lit' : '';
+        const seg = el('rect', {x: x0, y: yy, width: Math.max(0, w - 2), height: barH, class: 'seg s' + Math.min(k, 4) + tone}, svg);
+        el('title', {}, seg).textContent = name + ' ' + pct(v / total) + ' (' + fmt.exact(v) + ')';
+        if (w - 4 >= measure(svg, pct(v / total), 'value')) text(svg, x0, yy - 7, pct(v / total), {class: 'value'});
+        at += v;
+      });
+    });
+    const legend = document.createElement('div');
+    legend.className = 'chart-key parts';
+    names.forEach((name, k) => {
+      const s = document.createElement('span'); s.dataset.k = Math.min(k, 4);
+      if (spec.highlight === name) s.className = 'lit';
+      const total = rows[0].parts.reduce((t, p) => t + p[1], 0) || 1;
+      s.textContent = rows.length > 1 ? name : name + ' ' + pct(rows[0].parts[k][1] / total);
+      legend.appendChild(s);
+    });
+    figure.appendChild(legend);
+    return [];
+  }
+
+  // Waterfall: from one total to another through the changes between. start: [label, value]; steps: [[label, change],
+  // …]; end: the closing label. good: "up" (default) or "down" says which direction is good news, e.g. costs.
+  function waterfall(figure, spec, fmt) {
+    const [startLabel, startValue] = spec.start || ['Start', 0], steps = spec.steps || [];
+    const rows = [{label: startLabel, from: 0, to: startValue, total: true}];
+    let level = startValue;
+    steps.forEach(([label, change]) => { rows.push({label, from: level, to: level + change, change}); level += change; });
+    rows.push({label: spec.end || 'Total', from: 0, to: level, total: true});
+    const rowH = 30, {svg, width} = frame(figure, rows.length * rowH + 4);
+    figure.appendChild(svg);
+    const valueOf = r => r.total ? fmt.short(r.to) : fmt.signed(r.change);
+    const labelW = Math.min(width * 0.38, Math.max(...rows.map(r => measure(svg, r.label, 'label'))) + 12);
+    const valueW = Math.max(...rows.map(r => measure(svg, valueOf(r), 'value'))) + 10;
+    const levels = rows.flatMap(r => [r.from, r.to]), x = scale(Math.min(0, ...levels), Math.max(...levels) || 1, labelW, width - valueW);
+    const goodUp = spec.good !== 'down';
+    rows.forEach((r, i) => {
+      const yy = i * rowH + 2, a = Math.min(r.from, r.to), b = Math.max(r.from, r.to);
+      text(svg, 0, yy + 19, r.label, {class: 'label' + (r.total ? ' total' : '')});
+      const tone = r.total ? ' total' : (r.change >= 0) === goodUp ? ' good' : ' bad';
+      const bar = el('rect', {x: x(a), y: yy + 7, width: Math.max(1, x(b) - x(a)), height: 16, rx: 2, class: 'col' + tone}, svg);
+      el('title', {}, bar).textContent = r.label + ' ' + (r.total ? fmt.exact(r.to) : (r.change < 0 ? '' : '+') + fmt.exact(r.change));
+      text(svg, x(b) + 6, yy + 19, valueOf(r), {class: 'value'});
+      if (i < rows.length - 1) el('line', {x1: x(r.to), x2: x(r.to), y1: yy + 23, y2: yy + rowH + 7, class: 'link'}, svg);
+    });
+    return [];
+  }
+
+  // Sparkline: a small trend with a faint area, no axes, and the latest point marked.
+  function spark(node) {
+    const values = (node.dataset.values || '').trim().split(/[\s,]+/).map(Number).filter(v => !Number.isNaN(v));
+    node.querySelectorAll('svg').forEach(n => n.remove());
+    if (values.length < 2) throw new Error('A sparkline needs at least two numbers in data-values.');
+    const w = node.clientWidth || 80, h = node.clientHeight || 20, pad = 3;
+    const lo = Math.min(...values), hi = Math.max(...values), x = scale(0, values.length - 1, pad, w - pad), y = scale(lo, hi === lo ? lo + 1 : hi, h - pad, pad);
+    const svg = el('svg', {width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: 'img', class: 'spark-svg', 'aria-label': node.getAttribute('aria-label') || 'Trend: ' + values.join(', ')}, node);
+    const pts = values.map((v, i) => x(i).toFixed(1) + ' ' + y(v).toFixed(1));
+    el('path', {d: 'M' + pts.join('L') + `L${x(values.length - 1).toFixed(1)} ${h}L${x(0).toFixed(1)} ${h}Z`, class: 'area'}, svg);
+    el('path', {d: 'M' + pts.join('L'), class: 'line'}, svg);
+    el('circle', {cx: x(values.length - 1), cy: y(values.at(-1)), r: 2.5, class: 'dot'}, svg);
+  }
+
+  const TYPES = {line, columns, bars, bullet, share, waterfall};
 
   function draw(figure) {
     const source = figure.querySelector('script[type="application/json"]');
@@ -182,7 +260,7 @@
     let spec;
     try { spec = JSON.parse(source.textContent); } catch (e) { throw new Error('Chart data is not valid JSON: ' + e.message); }
     const kind = TYPES[spec.type];
-    if (!kind) throw new Error('Unknown chart type "' + spec.type + '"; use line, columns, bars or bullet.');
+    if (!kind) throw new Error('Unknown chart type "' + spec.type + '"; use line, columns, bars, bullet, share or waterfall.');
     figure.querySelectorAll('.chart-svg, .chart-key').forEach(n => n.remove());
     const fmt = formatter(spec.format || {});
     const caption = figure.querySelector('figcaption');
@@ -201,16 +279,21 @@
 
   const figures = [...document.querySelectorAll('figure.chart')];
   // A chart that can't be drawn says so in place, and the error still reaches the console and the checker.
-  const drawAll = () => figures.forEach(figure => {
-    try { draw(figure); } catch (e) {
-      figure.querySelectorAll('.chart-svg, .chart-key, .chart-error').forEach(n => n.remove());
-      const note = document.createElement('p'); note.className = 'chart-error'; note.textContent = 'This chart could not be drawn. ' + e.message;
-      figure.insertBefore(note, figure.querySelector('figcaption'));
-      setTimeout(() => { throw e; });
-    }
-  });
+  const drawAll = () => {
+    figures.forEach(figure => {
+      try { draw(figure); } catch (e) {
+        figure.querySelectorAll('.chart-svg, .chart-key, .chart-error').forEach(n => n.remove());
+        const note = document.createElement('p'); note.className = 'chart-error'; note.textContent = 'This chart could not be drawn. ' + e.message;
+        figure.insertBefore(note, figure.querySelector('figcaption'));
+        setTimeout(() => { throw e; });
+      }
+    });
+    document.querySelectorAll('.spark').forEach(node => {
+      try { spark(node); } catch (e) { node.classList.add('chart-error'); node.textContent = '—'; node.title = e.message; setTimeout(() => { throw e; }); }
+    });
+  };
   // Pages that change their data (sliders, toggles) rewrite the JSON and call AmbulandoCharts.draw(figure).
-  window.AmbulandoCharts = {draw: figure => { if (!figures.includes(figure)) figures.push(figure); drawAll(); }};
+  window.AmbulandoCharts = {draw: figure => { if (figure && !figures.includes(figure)) figures.push(figure); drawAll(); }};   // sparks: draw()
   // Every redraw runs as its own task. Drawing changes the page's height, and a draw that lands while the
   // ResizeObserver is delivering (fonts.ready resolves as a microtask, which can run then) raises a loop error.
   // A timer, not requestAnimationFrame: frames off screen get no animation frames, so charts there never drew.

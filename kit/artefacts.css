@@ -8,6 +8,7 @@
   --primary: #6E56CF; --on-primary: #FFFFFF; --accent-bg: #F0EDFC; --accent-fg: #5A43B8;
   --ok: #25613E; --ok-bg: #E6F2E9; --warn: #805400; --warn-bg: #FFF3D6; --warn-fill: #E2A336;
   --risk: #B42318; --risk-bg: #FEECEB; --info: #215C85; --info-bg: #E8F1F9; --link: #0B5CC7;
+  --cat-1: #6E56CF; --cat-2: #5E8C99; --cat-3: #B4A7F0; --cat-4: #A9C2C9; --cat-5: #DCDCE1;   /* parts of a whole, in order */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
   --r-control: 6px; --r-panel: 10px;
   --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -22,6 +23,7 @@
     --primary: #7C6AE6; --accent-bg: #24203A; --accent-fg: #C6BBFF;
     --ok: #A4D1B5; --ok-bg: #203D2C; --warn: #F3CF80; --warn-bg: #40331C; --warn-fill: #D9A441;
     --risk: #FCA59D; --risk-bg: #411710; --info: #ADD2F0; --info-bg: #20384C; --link: #8CC4FF;
+    --cat-1: #8B7AEB; --cat-2: #6F9CA8; --cat-3: #4E4387; --cat-4: #3B5A62; --cat-5: #34343A;
   }
 }
 :root[data-theme="dark"] {
@@ -31,6 +33,7 @@
   --primary: #7C6AE6; --accent-bg: #24203A; --accent-fg: #C6BBFF;
   --ok: #A4D1B5; --ok-bg: #203D2C; --warn: #F3CF80; --warn-bg: #40331C; --warn-fill: #D9A441;
   --risk: #FCA59D; --risk-bg: #411710; --info: #ADD2F0; --info-bg: #20384C; --link: #8CC4FF;
+  --cat-1: #8B7AEB; --cat-2: #6F9CA8; --cat-3: #4E4387; --cat-4: #3B5A62; --cat-5: #34343A;
 }
 
 /* Base */
@@ -140,6 +143,24 @@ caption { caption-side: bottom; text-align: left; font-size: 12px; color: var(--
 .chart-key span::before { content: ''; display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--series, var(--primary)); vertical-align: middle; margin-right: 6px; }
 .chart-key span.compare::before { border-top: 1.5px dashed var(--faint); }
 .chart-error { font-size: 13px; color: var(--risk); }
+/* Share: segments in category order; one may be lit. */
+.chart-svg .seg.s0 { fill: var(--cat-1); } .chart-svg .seg.s1 { fill: var(--cat-2); } .chart-svg .seg.s2 { fill: var(--cat-3); }
+.chart-svg .seg.s3 { fill: var(--cat-4); } .chart-svg .seg.s4 { fill: var(--cat-5); } .chart-svg .seg.lit { fill: var(--warn-fill); }
+.chart-key.parts { flex-wrap: wrap; gap: var(--s1) var(--s4); margin: var(--s3) 0 0; font-size: 13px; color: var(--fg-2); }
+.chart-key.parts span::before { width: 10px; height: 10px; border: 0; border-radius: 2px; background: var(--cat-1); vertical-align: -1px; }
+.chart-key.parts span[data-k="1"]::before { background: var(--cat-2); } .chart-key.parts span[data-k="2"]::before { background: var(--cat-3); }
+.chart-key.parts span[data-k="3"]::before { background: var(--cat-4); } .chart-key.parts span[data-k="4"]::before { background: var(--cat-5); }
+.chart-key.parts span.lit::before { background: var(--warn-fill); }
+/* Waterfall: totals in ink; changes coloured by whether they are good news. */
+.chart-svg .col.total { fill: var(--fg-2); } .chart-svg .label.total { fill: var(--fg); font-weight: 500; }
+.chart-svg .col.good { fill: var(--series, var(--primary)); } .chart-svg .col.bad { fill: var(--warn-fill); }
+.chart-svg .link { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 2 2; }
+/* Sparkline: inline, the height of a line of text. */
+.spark { display: inline-block; width: 5em; height: 1.25em; vertical-align: -0.25em; }
+.spark-svg { display: block; overflow: visible; }
+.spark-svg .line { fill: none; stroke: var(--series, var(--primary)); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.spark-svg .area { fill: var(--series, var(--primary)); opacity: 0.12; }
+.spark-svg .dot { fill: var(--series, var(--primary)); }
 
 /* Layout */
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s5); }
@@ -217,11 +238,12 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 .slide .versus .row.short .value { padding: 20px 24px; color: var(--fg); }   /* too narrow to hold it: set beside */
 .slide .versus + .note, .slide .chart + .note { font-size: 24px; color: var(--muted); margin-top: 24px; }
 
-/* Points: two to four numbered points side by side, each a heavy rule, a number, a title and a line. */
+/* Points: two to four points side by side, each under a rule: a title and a line. Add .n (a step number) only when
+   the order is real, as in a process. */
 .slide .points { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 56px; margin-top: 72px; }
 .slide .points > div { border-top: 3px solid var(--fg); padding-top: 24px; }
 .slide .points .n { font-size: 30px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
-.slide .points h3 { font-size: 48px; line-height: 1.1; letter-spacing: -0.025em; margin-top: 56px; }
+.slide .points h3 { font-size: 48px; line-height: 1.1; letter-spacing: -0.025em; margin-top: 0; } .slide .points .n + h3 { margin-top: 56px; }
 .slide .points p { font-size: 32px; margin-top: 20px; }
 .slide.ink .points > div { border-color: var(--paper-on-ink); } .slide.ink .points .n { color: var(--muted-on-ink); } .slide.ink .points h3 { color: var(--paper-on-ink); }
 
@@ -260,7 +282,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
   .slide .versus + .note, .slide .chart + .note { font-size: 12px; margin-top: var(--s2); }
   .slide .points { grid-auto-flow: row; gap: var(--s4); margin-top: var(--s5); }
   .slide .points > div { border-top-width: 1.5px; padding-top: var(--s2); }
-  .slide .points .n { font-size: 13px; } .slide .points h3 { font-size: 19px; margin-top: var(--s2); } .slide .points p { font-size: 15px; margin-top: var(--s1); }
+  .slide .points .n { font-size: 13px; } .slide .points h3 { font-size: 19px; margin-top: 0; } .slide .points .n + h3 { margin-top: var(--s2); } .slide .points p { font-size: 15px; margin-top: var(--s1); }
   .slide .stats { margin-top: var(--s5); gap: var(--s4); grid-template-columns: 1fr 1fr; }
   .slide .stat { border-top-width: 1.5px; padding-top: var(--s2); }
   .slide .stat .label { font-size: 13px; } .slide .stat .value { font-size: 30px; margin-top: var(--s1); } .slide .stat .note { font-size: 12px; margin-top: 2px; }

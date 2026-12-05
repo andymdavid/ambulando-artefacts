@@ -17,6 +17,7 @@
   --primary: #6E56CF; --on-primary: #FFFFFF; --accent-bg: #F0EDFC; --accent-fg: #5A43B8;
   --ok: #25613E; --ok-bg: #E6F2E9; --warn: #805400; --warn-bg: #FFF3D6; --warn-fill: #E2A336;
   --risk: #B42318; --risk-bg: #FEECEB; --info: #215C85; --info-bg: #E8F1F9; --link: #0B5CC7;
+  --cat-1: #6E56CF; --cat-2: #5E8C99; --cat-3: #B4A7F0; --cat-4: #A9C2C9; --cat-5: #DCDCE1;   /* parts of a whole, in order */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
   --r-control: 6px; --r-panel: 10px;
   --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -31,6 +32,7 @@
     --primary: #7C6AE6; --accent-bg: #24203A; --accent-fg: #C6BBFF;
     --ok: #A4D1B5; --ok-bg: #203D2C; --warn: #F3CF80; --warn-bg: #40331C; --warn-fill: #D9A441;
     --risk: #FCA59D; --risk-bg: #411710; --info: #ADD2F0; --info-bg: #20384C; --link: #8CC4FF;
+    --cat-1: #8B7AEB; --cat-2: #6F9CA8; --cat-3: #4E4387; --cat-4: #3B5A62; --cat-5: #34343A;
   }
 }
 :root[data-theme="dark"] {
@@ -40,6 +42,7 @@
   --primary: #7C6AE6; --accent-bg: #24203A; --accent-fg: #C6BBFF;
   --ok: #A4D1B5; --ok-bg: #203D2C; --warn: #F3CF80; --warn-bg: #40331C; --warn-fill: #D9A441;
   --risk: #FCA59D; --risk-bg: #411710; --info: #ADD2F0; --info-bg: #20384C; --link: #8CC4FF;
+  --cat-1: #8B7AEB; --cat-2: #6F9CA8; --cat-3: #4E4387; --cat-4: #3B5A62; --cat-5: #34343A;
 }
 
 /* Base */
@@ -149,6 +152,24 @@ caption { caption-side: bottom; text-align: left; font-size: 12px; color: var(--
 .chart-key span::before { content: ''; display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--series, var(--primary)); vertical-align: middle; margin-right: 6px; }
 .chart-key span.compare::before { border-top: 1.5px dashed var(--faint); }
 .chart-error { font-size: 13px; color: var(--risk); }
+/* Share: segments in category order; one may be lit. */
+.chart-svg .seg.s0 { fill: var(--cat-1); } .chart-svg .seg.s1 { fill: var(--cat-2); } .chart-svg .seg.s2 { fill: var(--cat-3); }
+.chart-svg .seg.s3 { fill: var(--cat-4); } .chart-svg .seg.s4 { fill: var(--cat-5); } .chart-svg .seg.lit { fill: var(--warn-fill); }
+.chart-key.parts { flex-wrap: wrap; gap: var(--s1) var(--s4); margin: var(--s3) 0 0; font-size: 13px; color: var(--fg-2); }
+.chart-key.parts span::before { width: 10px; height: 10px; border: 0; border-radius: 2px; background: var(--cat-1); vertical-align: -1px; }
+.chart-key.parts span[data-k="1"]::before { background: var(--cat-2); } .chart-key.parts span[data-k="2"]::before { background: var(--cat-3); }
+.chart-key.parts span[data-k="3"]::before { background: var(--cat-4); } .chart-key.parts span[data-k="4"]::before { background: var(--cat-5); }
+.chart-key.parts span.lit::before { background: var(--warn-fill); }
+/* Waterfall: totals in ink; changes coloured by whether they are good news. */
+.chart-svg .col.total { fill: var(--fg-2); } .chart-svg .label.total { fill: var(--fg); font-weight: 500; }
+.chart-svg .col.good { fill: var(--series, var(--primary)); } .chart-svg .col.bad { fill: var(--warn-fill); }
+.chart-svg .link { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 2 2; }
+/* Sparkline: inline, the height of a line of text. */
+.spark { display: inline-block; width: 5em; height: 1.25em; vertical-align: -0.25em; }
+.spark-svg { display: block; overflow: visible; }
+.spark-svg .line { fill: none; stroke: var(--series, var(--primary)); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.spark-svg .area { fill: var(--series, var(--primary)); opacity: 0.12; }
+.spark-svg .dot { fill: var(--series, var(--primary)); }
 
 /* Layout */
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s5); }
@@ -226,11 +247,12 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 .slide .versus .row.short .value { padding: 20px 24px; color: var(--fg); }   /* too narrow to hold it: set beside */
 .slide .versus + .note, .slide .chart + .note { font-size: 24px; color: var(--muted); margin-top: 24px; }
 
-/* Points: two to four numbered points side by side, each a heavy rule, a number, a title and a line. */
+/* Points: two to four points side by side, each under a rule: a title and a line. Add .n (a step number) only when
+   the order is real, as in a process. */
 .slide .points { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 56px; margin-top: 72px; }
 .slide .points > div { border-top: 3px solid var(--fg); padding-top: 24px; }
 .slide .points .n { font-size: 30px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
-.slide .points h3 { font-size: 48px; line-height: 1.1; letter-spacing: -0.025em; margin-top: 56px; }
+.slide .points h3 { font-size: 48px; line-height: 1.1; letter-spacing: -0.025em; margin-top: 0; } .slide .points .n + h3 { margin-top: 56px; }
 .slide .points p { font-size: 32px; margin-top: 20px; }
 .slide.ink .points > div { border-color: var(--paper-on-ink); } .slide.ink .points .n { color: var(--muted-on-ink); } .slide.ink .points h3 { color: var(--paper-on-ink); }
 
@@ -269,7 +291,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
   .slide .versus + .note, .slide .chart + .note { font-size: 12px; margin-top: var(--s2); }
   .slide .points { grid-auto-flow: row; gap: var(--s4); margin-top: var(--s5); }
   .slide .points > div { border-top-width: 1.5px; padding-top: var(--s2); }
-  .slide .points .n { font-size: 13px; } .slide .points h3 { font-size: 19px; margin-top: var(--s2); } .slide .points p { font-size: 15px; margin-top: var(--s1); }
+  .slide .points .n { font-size: 13px; } .slide .points h3 { font-size: 19px; margin-top: 0; } .slide .points .n + h3 { margin-top: var(--s2); } .slide .points p { font-size: 15px; margin-top: var(--s1); }
   .slide .stats { margin-top: var(--s5); gap: var(--s4); grid-template-columns: 1fr 1fr; }
   .slide .stat { border-top-width: 1.5px; padding-top: var(--s2); }
   .slide .stat .label { font-size: 13px; } .slide .stat .value { font-size: 30px; margin-top: var(--s1); } .slide .stat .note { font-size: 12px; margin-top: 2px; }
@@ -336,12 +358,58 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     </script>
     <figcaption>Quarter to date against targets</figcaption>
   </figure>
+  <h2>Share: how a whole splits</h2>
+  <p>One bar per whole, parts in a fixed order, the share above each part that has room. Use it where a pie chart
+    would go. <code>rows</code> compares splits; <code>highlight</code> picks out one part.</p>
+  <figure class="chart">
+    <script type="application/json">
+      {"type": "share", "highlight": "Several times a week",
+       "parts": [["Daily", 412], ["Several times a week", 88], ["Once a week", 22], ["A few times a month", 17], ["Rarely", 11]]}
+    </script>
+    <figcaption>How often people open a thread artefact, November (550 people)</figcaption>
+  </figure>
+  <figure class="chart">
+    <script type="application/json">
+      {"type": "share",
+       "rows": [{"label": "Mac", "parts": [["Reports", 46], ["Decks", 21], ["Cost models", 18], ["Other", 15]]},
+                {"label": "iPhone", "parts": [["Reports", 61], ["Decks", 9], ["Cost models", 6], ["Other", 24]]}]}
+    </script>
+    <figcaption>HTML artefacts opened, by kind and device, November</figcaption>
+  </figure>
+
+  <h2>Waterfall: from one total to another</h2>
+  <p>Start and end totals in ink; each change floats at its running level. <code>good</code> says which way is
+    good news: for costs it's <code>"down"</code>, so rises are marked.</p>
+  <figure class="chart">
+    <script type="application/json">
+      {"type": "waterfall", "good": "down", "format": {"prefix": "$", "decimals": 0},
+       "start": ["Budget 2027", 240000],
+       "steps": [["Agent usage", 38500], ["Two more seats", 14400], ["Annual billing", -21600], ["Storage", 3200]],
+       "end": "Forecast 2027"}
+    </script>
+    <figcaption>Budget to forecast for 2027, in US dollars</figcaption>
+  </figure>
+
+  <h2>Sparklines: a trend beside a figure</h2>
+  <p>No axes and no labels: the number beside it says the value, the line says the direction. Same scale only within
+    one line, so don't compare heights across rows.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Channel</th><th class="num">Messages this week</th><th>Last 12 weeks</th><th class="num">Change</th></tr></thead>
+      <tbody>
+        <tr><td>#ambulando</td><td class="num">1,284</td><td><span class="spark" data-values="820 860 910 880 940 990 1010 1060 1100 1150 1210 1284"></span></td><td class="num good">+6%</td></tr>
+        <tr><td>#operations</td><td class="num">612</td><td><span class="spark" data-values="700 690 710 680 660 650 655 640 630 625 618 612"></span></td><td class="num bad">−1%</td></tr>
+        <tr><td>#design</td><td class="num">437</td><td><span class="spark" data-values="300 310 290 340 360 330 380 400 390 420 430 437"></span></td><td class="num good">+2%</td></tr>
+      </tbody>
+    </table>
+  </div>
 </main>
 <script>
 /* Ambulando artefact charts 0.2: inline SVG from data in the page; no libraries, no network.
    Markup: a figure with class "chart" holding a JSON script (type application/json) with the chart's data, then
-   a figcaption saying what the chart shows. Types: line, columns, bars, bullet. Colours come from the kit's tokens,
-   so charts follow light and dark mode. (No closing script tag in this comment: it would end the script early.) */
+   a figcaption saying what the chart shows. Types: line, columns, bars, bullet, share, waterfall. Sparklines are
+   <span class="spark" data-values="12 15 14 18"></span>, inside a table cell or next to a figure. Colours come
+   from the kit's tokens, so charts follow light and dark mode. (No closing script tag in this comment: it would end the script early.) */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const el = (name, attrs = {}, parent) => {
@@ -362,11 +430,14 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     if (a >= 1e3) return truncate(v / 1e3, 1) + 'k';
     return String(Math.round(v * 100) / 100);
   };
+  // No value is a dash, never 0. Negatives take a real minus before the prefix: −£600, not £-600.
   const formatter = spec => {
     const pre = spec.prefix || '', suf = spec.suffix || '';
-    const exact = v => v === null || v === undefined ? '—' : pre + Number(v).toLocaleString('en-GB', {maximumFractionDigits: spec.decimals ?? 2}) + suf;
-    const short = v => v === null || v === undefined ? '—' : pre + compact(v) + suf;
-    return {exact, short};
+    const out = (v, body, plus) => v === null || v === undefined ? '—' : (v < 0 ? '−' : plus && v > 0 ? '+' : '') + pre + body(Math.abs(v)) + suf;
+    const exact = v => out(v, a => Number(a).toLocaleString('en-GB', {maximumFractionDigits: spec.decimals ?? 2}));
+    const short = v => out(v, compact);
+    const signed = v => out(v, compact, true);   // a change: +£2.4k, −£600
+    return {exact, short, signed};
   };
 
   // Axis: a few round ticks.
@@ -514,7 +585,81 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     return [];
   }
 
-  const TYPES = {line, columns, bars, bullet};
+  // Share: how a whole splits, as one bar per row (a pie's job, readably). parts: [[name, value], …], or rows:
+  // [{label, parts}] to compare splits. Parts keep their order; the share labels sit above the segments that fit them.
+  function share(figure, spec, fmt) {
+    const rows = spec.rows || [{label: '', parts: spec.parts || []}], names = rows[0].parts.map(p => p[0]);
+    const barH = rows.length > 1 ? 28 : 40, rowH = barH + 26, {svg, width} = frame(figure, rows.length * rowH + 2);
+    figure.appendChild(svg);
+    const labelW = rows.some(r => r.label) ? Math.min(width * 0.3, Math.max(...rows.map(r => measure(svg, r.label, 'label'))) + 12) : 0;
+    const pct = v => Math.round(v * 100) + '%';
+    rows.forEach((r, i) => {
+      const total = r.parts.reduce((t, p) => t + p[1], 0) || 1, x = scale(0, total, labelW, width), yy = i * rowH + 22;
+      if (r.label) text(svg, 0, yy + barH / 2 + 5, r.label, {class: 'label'});
+      let at = 0;
+      r.parts.forEach(([name, v], k) => {
+        const x0 = x(at), w = x(at + v) - x0, tone = spec.highlight === undefined ? '' : spec.highlight === name ? ' lit' : '';
+        const seg = el('rect', {x: x0, y: yy, width: Math.max(0, w - 2), height: barH, class: 'seg s' + Math.min(k, 4) + tone}, svg);
+        el('title', {}, seg).textContent = name + ' ' + pct(v / total) + ' (' + fmt.exact(v) + ')';
+        if (w - 4 >= measure(svg, pct(v / total), 'value')) text(svg, x0, yy - 7, pct(v / total), {class: 'value'});
+        at += v;
+      });
+    });
+    const legend = document.createElement('div');
+    legend.className = 'chart-key parts';
+    names.forEach((name, k) => {
+      const s = document.createElement('span'); s.dataset.k = Math.min(k, 4);
+      if (spec.highlight === name) s.className = 'lit';
+      const total = rows[0].parts.reduce((t, p) => t + p[1], 0) || 1;
+      s.textContent = rows.length > 1 ? name : name + ' ' + pct(rows[0].parts[k][1] / total);
+      legend.appendChild(s);
+    });
+    figure.appendChild(legend);
+    return [];
+  }
+
+  // Waterfall: from one total to another through the changes between. start: [label, value]; steps: [[label, change],
+  // …]; end: the closing label. good: "up" (default) or "down" says which direction is good news, e.g. costs.
+  function waterfall(figure, spec, fmt) {
+    const [startLabel, startValue] = spec.start || ['Start', 0], steps = spec.steps || [];
+    const rows = [{label: startLabel, from: 0, to: startValue, total: true}];
+    let level = startValue;
+    steps.forEach(([label, change]) => { rows.push({label, from: level, to: level + change, change}); level += change; });
+    rows.push({label: spec.end || 'Total', from: 0, to: level, total: true});
+    const rowH = 30, {svg, width} = frame(figure, rows.length * rowH + 4);
+    figure.appendChild(svg);
+    const valueOf = r => r.total ? fmt.short(r.to) : fmt.signed(r.change);
+    const labelW = Math.min(width * 0.38, Math.max(...rows.map(r => measure(svg, r.label, 'label'))) + 12);
+    const valueW = Math.max(...rows.map(r => measure(svg, valueOf(r), 'value'))) + 10;
+    const levels = rows.flatMap(r => [r.from, r.to]), x = scale(Math.min(0, ...levels), Math.max(...levels) || 1, labelW, width - valueW);
+    const goodUp = spec.good !== 'down';
+    rows.forEach((r, i) => {
+      const yy = i * rowH + 2, a = Math.min(r.from, r.to), b = Math.max(r.from, r.to);
+      text(svg, 0, yy + 19, r.label, {class: 'label' + (r.total ? ' total' : '')});
+      const tone = r.total ? ' total' : (r.change >= 0) === goodUp ? ' good' : ' bad';
+      const bar = el('rect', {x: x(a), y: yy + 7, width: Math.max(1, x(b) - x(a)), height: 16, rx: 2, class: 'col' + tone}, svg);
+      el('title', {}, bar).textContent = r.label + ' ' + (r.total ? fmt.exact(r.to) : (r.change < 0 ? '' : '+') + fmt.exact(r.change));
+      text(svg, x(b) + 6, yy + 19, valueOf(r), {class: 'value'});
+      if (i < rows.length - 1) el('line', {x1: x(r.to), x2: x(r.to), y1: yy + 23, y2: yy + rowH + 7, class: 'link'}, svg);
+    });
+    return [];
+  }
+
+  // Sparkline: a small trend with a faint area, no axes, and the latest point marked.
+  function spark(node) {
+    const values = (node.dataset.values || '').trim().split(/[\s,]+/).map(Number).filter(v => !Number.isNaN(v));
+    node.querySelectorAll('svg').forEach(n => n.remove());
+    if (values.length < 2) throw new Error('A sparkline needs at least two numbers in data-values.');
+    const w = node.clientWidth || 80, h = node.clientHeight || 20, pad = 3;
+    const lo = Math.min(...values), hi = Math.max(...values), x = scale(0, values.length - 1, pad, w - pad), y = scale(lo, hi === lo ? lo + 1 : hi, h - pad, pad);
+    const svg = el('svg', {width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: 'img', class: 'spark-svg', 'aria-label': node.getAttribute('aria-label') || 'Trend: ' + values.join(', ')}, node);
+    const pts = values.map((v, i) => x(i).toFixed(1) + ' ' + y(v).toFixed(1));
+    el('path', {d: 'M' + pts.join('L') + `L${x(values.length - 1).toFixed(1)} ${h}L${x(0).toFixed(1)} ${h}Z`, class: 'area'}, svg);
+    el('path', {d: 'M' + pts.join('L'), class: 'line'}, svg);
+    el('circle', {cx: x(values.length - 1), cy: y(values.at(-1)), r: 2.5, class: 'dot'}, svg);
+  }
+
+  const TYPES = {line, columns, bars, bullet, share, waterfall};
 
   function draw(figure) {
     const source = figure.querySelector('script[type="application/json"]');
@@ -522,7 +667,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     let spec;
     try { spec = JSON.parse(source.textContent); } catch (e) { throw new Error('Chart data is not valid JSON: ' + e.message); }
     const kind = TYPES[spec.type];
-    if (!kind) throw new Error('Unknown chart type "' + spec.type + '"; use line, columns, bars or bullet.');
+    if (!kind) throw new Error('Unknown chart type "' + spec.type + '"; use line, columns, bars, bullet, share or waterfall.');
     figure.querySelectorAll('.chart-svg, .chart-key').forEach(n => n.remove());
     const fmt = formatter(spec.format || {});
     const caption = figure.querySelector('figcaption');
@@ -541,16 +686,21 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 
   const figures = [...document.querySelectorAll('figure.chart')];
   // A chart that can't be drawn says so in place, and the error still reaches the console and the checker.
-  const drawAll = () => figures.forEach(figure => {
-    try { draw(figure); } catch (e) {
-      figure.querySelectorAll('.chart-svg, .chart-key, .chart-error').forEach(n => n.remove());
-      const note = document.createElement('p'); note.className = 'chart-error'; note.textContent = 'This chart could not be drawn. ' + e.message;
-      figure.insertBefore(note, figure.querySelector('figcaption'));
-      setTimeout(() => { throw e; });
-    }
-  });
+  const drawAll = () => {
+    figures.forEach(figure => {
+      try { draw(figure); } catch (e) {
+        figure.querySelectorAll('.chart-svg, .chart-key, .chart-error').forEach(n => n.remove());
+        const note = document.createElement('p'); note.className = 'chart-error'; note.textContent = 'This chart could not be drawn. ' + e.message;
+        figure.insertBefore(note, figure.querySelector('figcaption'));
+        setTimeout(() => { throw e; });
+      }
+    });
+    document.querySelectorAll('.spark').forEach(node => {
+      try { spark(node); } catch (e) { node.classList.add('chart-error'); node.textContent = '—'; node.title = e.message; setTimeout(() => { throw e; }); }
+    });
+  };
   // Pages that change their data (sliders, toggles) rewrite the JSON and call AmbulandoCharts.draw(figure).
-  window.AmbulandoCharts = {draw: figure => { if (!figures.includes(figure)) figures.push(figure); drawAll(); }};
+  window.AmbulandoCharts = {draw: figure => { if (figure && !figures.includes(figure)) figures.push(figure); drawAll(); }};   // sparks: draw()
   // Every redraw runs as its own task. Drawing changes the page's height, and a draw that lands while the
   // ResizeObserver is delivering (fonts.ready resolves as a microtask, which can run then) raises a loop error.
   // A timer, not requestAnimationFrame: frames off screen get no animation frames, so charts there never drew.

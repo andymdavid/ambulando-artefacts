@@ -10,8 +10,8 @@ then run:
 
     python3 scripts/assemble.py draft.html artefact.html
 
-Charts (<figure class="chart"> with its data in a <script type="application/json">) get the kit's chart script
-added before </body>. The output is the self-contained artefact to check and save. Standard library only.
+Charts (<figure class="chart"> with its data in a <script type="application/json">) and sparklines
+(<span class="spark" data-values="…">) get the kit's chart script added before </body>. The output is the self-contained artefact to check and save. Standard library only.
 """
 import re
 import sys
@@ -30,7 +30,7 @@ def assemble(html: str) -> str:
     if len(found) > 1 or html.count(found[0]) > 1:
         raise SystemExit('Use exactly one kit block: /*@kit*/ or /*@kit-mono*/, once.')
     marker = found[0]
-    has_charts = re.search(r'<figure\b[^>]*class\s*=\s*["\'][^"\']*\bchart\b', html, re.I)   # in the draft, not the kit
+    has_charts = re.search(r'<(figure|span)\b[^>]*class\s*=\s*["\'][^"\']*\b(chart|spark)\b', html, re.I)   # in the draft, not the kit
     html = html.replace(marker, (KIT / MARKERS[marker]).read_text(encoding='utf-8'), 1)
     if has_charts:
         script = '<script>\n' + (KIT / 'charts.js').read_text(encoding='utf-8') + '</script>\n'

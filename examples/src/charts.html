@@ -56,6 +56,51 @@
     </script>
     <figcaption>Quarter to date against targets</figcaption>
   </figure>
+  <h2>Share: how a whole splits</h2>
+  <p>One bar per whole, parts in a fixed order, the share above each part that has room. Use it where a pie chart
+    would go. <code>rows</code> compares splits; <code>highlight</code> picks out one part.</p>
+  <figure class="chart">
+    <script type="application/json">
+      {"type": "share", "highlight": "Several times a week",
+       "parts": [["Daily", 412], ["Several times a week", 88], ["Once a week", 22], ["A few times a month", 17], ["Rarely", 11]]}
+    </script>
+    <figcaption>How often people open a thread artefact, November (550 people)</figcaption>
+  </figure>
+  <figure class="chart">
+    <script type="application/json">
+      {"type": "share",
+       "rows": [{"label": "Mac", "parts": [["Reports", 46], ["Decks", 21], ["Cost models", 18], ["Other", 15]]},
+                {"label": "iPhone", "parts": [["Reports", 61], ["Decks", 9], ["Cost models", 6], ["Other", 24]]}]}
+    </script>
+    <figcaption>HTML artefacts opened, by kind and device, November</figcaption>
+  </figure>
+
+  <h2>Waterfall: from one total to another</h2>
+  <p>Start and end totals in ink; each change floats at its running level. <code>good</code> says which way is
+    good news: for costs it's <code>"down"</code>, so rises are marked.</p>
+  <figure class="chart">
+    <script type="application/json">
+      {"type": "waterfall", "good": "down", "format": {"prefix": "$", "decimals": 0},
+       "start": ["Budget 2027", 240000],
+       "steps": [["Agent usage", 38500], ["Two more seats", 14400], ["Annual billing", -21600], ["Storage", 3200]],
+       "end": "Forecast 2027"}
+    </script>
+    <figcaption>Budget to forecast for 2027, in US dollars</figcaption>
+  </figure>
+
+  <h2>Sparklines: a trend beside a figure</h2>
+  <p>No axes and no labels: the number beside it says the value, the line says the direction. Same scale only within
+    one line, so don't compare heights across rows.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Channel</th><th class="num">Messages this week</th><th>Last 12 weeks</th><th class="num">Change</th></tr></thead>
+      <tbody>
+        <tr><td>#ambulando</td><td class="num">1,284</td><td><span class="spark" data-values="820 860 910 880 940 990 1010 1060 1100 1150 1210 1284"></span></td><td class="num good">+6%</td></tr>
+        <tr><td>#operations</td><td class="num">612</td><td><span class="spark" data-values="700 690 710 680 660 650 655 640 630 625 618 612"></span></td><td class="num bad">−1%</td></tr>
+        <tr><td>#design</td><td class="num">437</td><td><span class="spark" data-values="300 310 290 340 360 330 380 400 390 420 430 437"></span></td><td class="num good">+2%</td></tr>
+      </tbody>
+    </table>
+  </div>
 </main>
 </body>
 </html>

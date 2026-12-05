@@ -147,6 +147,10 @@ function frameChecks(w, d) {
     if (error) add('chart-failed', error.textContent, f);
     else if (!f.querySelector('svg')) add('chart-failed', 'This chart did not draw. Assemble the draft with scripts/assemble.py so the chart script is included.', f);
   });
+  d.querySelectorAll('.spark').forEach(n => {
+    if (n.classList.contains('chart-error')) add('chart-failed', 'Sparkline: ' + (n.title || 'could not be drawn.'), n);
+    else if (!n.querySelector('svg')) add('chart-failed', 'This sparkline did not draw. Assemble the draft with scripts/assemble.py so the chart script is included.', n);
+  });
 
   // Slides: content must stay inside the 1920x1080 stage.
   d.querySelectorAll('.slide').forEach((slide, i) => {
