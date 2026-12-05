@@ -1,6 +1,6 @@
 /* Ambulando artefact charts 0.2: inline SVG from data in the page; no libraries, no network.
    Markup: a figure with class "chart" holding a JSON script (type application/json) with the chart's data, then
-   a figcaption saying what the chart shows. Types: line, columns, bars, bullet, share, waterfall. Sparklines are
+   a figcaption saying what the chart shows. Types: line, columns, bars, bullet, share, waterfall, dots. Sparklines are
    <span class="spark" data-values="12 15 14 18"></span>, inside a table cell or next to a figure. Colours come
    from the kit's tokens, so charts follow light and dark mode. (No closing script tag in this comment: it would end the script early.) */
 (() => {
@@ -166,7 +166,9 @@
     figure.appendChild(svg);
     const flags = [].concat(spec.flag ?? []);
     const change = r => paired && r.prev !== undefined && r.prev !== null ? r.value - r.prev : null;
-    const tail = r => fmt.short(r.value) + (change(r) === null ? '' : '  ' + fmt.signed(change(r)));
+    // change: "pts" writes a change between percentages as points (+2 pts), not as a percentage.
+    const signedChange = d => spec.change === 'pts' ? (d < 0 ? '−' : d > 0 ? '+' : '') + Math.abs(+d.toFixed(spec.format?.decimals ?? 1)) + ' pts' : fmt.signed(d);
+    const tail = r => fmt.short(r.value) + (change(r) === null ? '' : '  ' + signedChange(change(r)));
     const labelW = Math.min(width * 0.38, Math.max(...rows.map(r => measure(svg, r.label, 'label'))) + 12 * u);
     const valueW = Math.max(...rows.map(r => measure(svg, tail(r), 'value'))) + 10 * u;
     const max = Math.max(...rows.flatMap(r => [r.value, r.prev ?? 0]), spec.target ?? 0), x = scale(0, max || 1, labelW, width - valueW);
@@ -183,7 +185,7 @@
       const d = change(r);
       if (d !== null) {
         const good = spec.good === undefined || d === 0 ? '' : (d > 0) === (spec.good !== 'down') ? ' good' : ' bad';
-        const ts = el('tspan', {class: 'delta' + good, dx: 6 * u}, t); ts.textContent = fmt.signed(d);
+        const ts = el('tspan', {class: 'delta' + good, dx: 6 * u}, t); ts.textContent = signedChange(d);
       }
     });
     if (spec.target !== undefined) el('line', {x1: x(spec.target), x2: x(spec.target), y1: 0, y2: rows.length * rowH + 4 * u, class: 'target'}, svg);
@@ -288,7 +290,43 @@
     el('circle', {cx: x(values.length - 1), cy: y(values.at(-1)), r: 2.5, class: 'dot'}, svg);
   }
 
-  const TYPES = {line, columns, bars, bullet, share, waterfall};
+  // Dots: one dot per person (or item) for small counts, so "3 of 8" is seen, not computed. rows: [{label,
+  // parts: [[name, count], …]}]; parts take the share colours in order; highlight / flag as in share. Up to about 40.
+  function dots(figure, spec, fmt) {
+    const rows = spec.rows || [], u = unitOf(figure), r = 8 * u, step = 22 * u;
+    const width0 = Math.max(240, figure.clientWidth), perLine = Math.max(1, Math.floor((width0 - 8 * u) / step));
+    const totals = rows.map(row => row.parts.reduce((t, p) => t + p[1], 0));
+    // Each row: its label, the dots (wrapping), then the counts beside the last dot or on a line of their own.
+    const heights = totals.map(n => 30 * u + Math.ceil(Math.max(n, 1) / perLine) * step + (n % perLine && n % perLine < perLine - 6 ? 0 : step) + 10 * u);
+    const {svg, width} = frame(figure, heights.reduce((a, b) => a + b, 0));
+    figure.appendChild(svg);
+    const flags = [].concat(spec.flag ?? []), toneOf = name => flags.includes(name) ? ' flagged' : spec.highlight === name ? ' lit' : '';
+    const names = [];
+    let yy = 0;
+    rows.forEach((row, i) => {
+      text(svg, 0, yy + 16 * u, row.label, {class: 'label'});
+      let n = 0;
+      row.parts.forEach(([name, count]) => {
+        if (!names.includes(name)) names.push(name);
+        for (let c = 0; c < count; c++, n++) {
+          const dot = el('circle', {cx: r + (n % perLine) * step, cy: yy + 36 * u + Math.floor(n / perLine) * step, r, class: 'seg s' + Math.min(names.indexOf(name), 4) + toneOf(name)}, svg);
+          el('title', {}, dot).textContent = name;
+        }
+      });
+      const counts = row.parts.filter(p => p[1]).map(p => p[1] + ' ' + p[0].toLowerCase()).join(', ');
+      const last = n % perLine, beside = last && last < perLine - 6 && last * step + 8 * u + measure(svg, counts, 'value') <= width;
+      const line = Math.floor((Math.max(n, 1) - 1) / perLine);
+      text(svg, beside ? last * step + 8 * u : 0, yy + 36 * u + (beside ? line : line + 1) * step + 4.5 * u, counts, {class: 'value'});
+      yy += heights[i];
+    });
+    const legend = document.createElement('div');
+    legend.className = 'chart-key parts';
+    names.forEach((name, k) => { const s = document.createElement('span'); s.dataset.k = Math.min(k, 4); const t = toneOf(name).trim(); if (t) s.className = t; s.textContent = name; legend.appendChild(s); });
+    figure.appendChild(legend);
+    return [];
+  }
+
+  const TYPES = {line, columns, bars, bullet, share, waterfall, dots};
 
   function draw(figure) {
     const source = figure.querySelector('script[type="application/json"]');
@@ -296,7 +334,7 @@
     let spec;
     try { spec = JSON.parse(source.textContent); } catch (e) { throw new Error('Chart data is not valid JSON: ' + e.message); }
     const kind = TYPES[spec.type];
-    if (!kind) throw new Error('Unknown chart type "' + spec.type + '"; use line, columns, bars, bullet, share or waterfall.');
+    if (!kind) throw new Error('Unknown chart type "' + spec.type + '"; use line, columns, bars, bullet, share, waterfall or dots.');
     figure.querySelectorAll('.chart-svg, .chart-key').forEach(n => n.remove());
     const fmt = formatter(spec.format || {});
     const caption = figure.querySelector('figcaption');

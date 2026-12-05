@@ -100,13 +100,15 @@ def static_checks(text: str, size: int) -> list:
     if not re.search(r'/\*\s*Ambulando artefact kit \d', text):
         out.append(finding('warn', 'no-kit', 'The kit is missing. Write the draft with <style>/*@kit*/</style> and run '
                            'scripts/assemble.py.'))
-    styles = len(re.findall(r'<style\b', text, re.I))
-    if styles > 1:
-        out.append(finding('warn', 'own-css', f'{styles - 1} extra <style> block(s). Use the kit\'s classes; add CSS only '
-                           'for something the kit can\'t do, and keep it to a few lines.'))
-    inline_styles = len(re.findall(r'\sstyle\s*=\s*["\']', text, re.I))
-    if inline_styles > 12:
-        out.append(finding('warn', 'inline-styles', f'{inline_styles} style="" attributes. Prefer kit classes.'))
+    # Your own CSS and SVG are welcome; colours in them come from the kit's tokens, so they follow light and dark.
+    own = [b for b in re.findall(r'<style\b[^>]*>(.*?)</style>', text, re.I | re.S) if 'Ambulando artefact kit' not in b]
+    own += re.findall(r'\sstyle\s*=\s*"([^"]*)"', text, re.I) + re.findall(r"\sstyle\s*=\s*'([^']*)'", text, re.I)
+    own += re.findall(r'\s(?:fill|stroke|stop-color|color)\s*=\s*["\']([^"\']*)["\']', re.sub(r'<script\b.*?</script>', '', text, flags=re.I | re.S), re.I)
+    literal = re.compile(r'#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|lab)\(', re.I)
+    hard = sum(len(literal.findall(re.sub(r'var\([^()]*(?:\([^()]*\))?[^()]*\)', '', chunk))) for chunk in own)   # fallbacks inside var() are fine
+    if hard:
+        out.append(finding('warn', 'hard-coded-colour', f'{hard} colour(s) written as literals in your own CSS or SVG. Use the kit\'s '
+                           'tokens (var(--data), var(--fg), …; see references/system.md) so they work in light and dark.'))
     if not re.search(r'<title>\s*\S', text, re.I):
         out.append(finding('warn', 'no-title', 'Add a <title>: it names the artefact in the app.'))
     if not re.search(r'<html\b[^>]*\slang\s*=', text, re.I):
@@ -157,6 +159,8 @@ function frameChecks(w, d) {
     if (error) add('chart-failed', error.textContent, f);
     else if (!f.querySelector('svg')) add('chart-failed', 'This chart did not draw. Assemble the draft with scripts/assemble.py so the chart script is included.', f);
   });
+  // Chart labels the chart had to shorten ("Joined or created …"): shorten them yourself, or give the chart room.
+  d.querySelectorAll('.chart-svg text').forEach(t => { if (t.textContent.endsWith('…')) add('label-cut', 'A chart label is cut short: "' + t.textContent + '". Use a shorter label.', t); });
   d.querySelectorAll('.spark').forEach(n => {
     if (n.classList.contains('chart-error')) add('chart-failed', 'Sparkline: ' + (n.title || 'could not be drawn.'), n);
     else if (!n.querySelector('svg')) add('chart-failed', 'This sparkline did not draw. Assemble the draft with scripts/assemble.py so the chart script is included.', n);
