@@ -274,7 +274,8 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 .slide .chart-svg .series { stroke-width: 4; } .slide .chart-svg .grid, .slide .chart-svg .zero { stroke-width: 2; }
 .slide .chart-key { font-size: 24px; } .slide figcaption { font-size: 24px; margin-top: 16px; }
 
-.slide .bottom { margin-top: auto; }   /* sends a block to the foot of the slide; after the components it overrides */
+.slide .bottom, .slide :is(h2, .statement) + .bottom { margin-top: auto; }   /* sends a block to the foot of the slide; after the components it overrides */
+.slide .notes { display: none; }   /* speaker notes: hidden on the stage, shown in the reading view */
 .deck .nav { display: flex; align-items: center; justify-content: center; gap: var(--s3); padding: var(--s3) var(--s4); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
 
@@ -308,6 +309,11 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
   .slide .chart-svg .value, .slide .chart-svg .end, .slide .chart-svg .tip { font-size: 13px; }
   .slide .chart-svg .series { stroke-width: 2; } .slide .chart-svg .grid, .slide .chart-svg .zero { stroke-width: 1; }
   .slide .chart-key, .slide figcaption { font-size: 12px; }
+  .slide .notes { display: block; margin-top: var(--s4); font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .slide .notes::before { content: 'Notes'; display: block; font-weight: 500; color: var(--fg-2); }
+  .slide.ink .notes::before { color: var(--paper-on-ink); }
+  .slide :is(h2, .statement) + .bottom { margin-top: var(--s3); }
+  .slide.ink .notes { color: var(--muted-on-ink); }
 }
 @media print {
   .deck { position: static; display: block; } .deck .nav { display: none; }

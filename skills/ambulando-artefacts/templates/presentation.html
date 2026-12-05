@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artefacts that look like us</title>
+<style>/*@kit*/</style>
+</head>
+<body>
+<div class="deck">
+  <div class="stage">
+    <section class="slide cover">
+      <div class="run"><span>Design review</span><span>December 2026</span></div>
+      <div>
+        <h1>Artefacts that look like us</h1>
+        <p class="sub">One kit inside every page an agent writes, so a report from any agent reads as Ambulando.</p>
+      </div>
+    </section>
+
+    <section class="slide ink">
+      <div class="run"><span>The problem</span><span>2</span></div>
+      <p class="statement">Every agent invents its own CSS, so no artefact looks like Ambulando.</p>
+      <p class="bottom">Each page is a different generic website: its own fonts, its own blues, white in dark mode.</p>
+      <aside class="notes">Show two artefacts from last week side by side: different fonts, different blues, one unreadable in dark mode.</aside>
+    </section>
+
+    <section class="slide">
+      <div class="run"><span>The problem</span><span>3</span></div>
+      <h2>Few artefacts were readable in dark mode last month</h2>
+      <div class="versus">
+        <div class="row lead"><div class="block" style="--v:1"><span class="name">With the kit</span><span class="value">100%</span></div></div>
+        <div class="row short"><div class="block" style="--v:.14"><span class="name">Today</span></div><span class="value">14%</span></div>
+      </div>
+      <p class="note">Share of 184 HTML artefacts that switch to dark with the app. Sample figures.</p>
+      <aside class="notes">The 14% are the artefacts that happened to use system colours. The kit makes every artefact follow the app.</aside>
+    </section>
+
+    <section class="slide">
+      <div class="run"><span>The problem</span><span>4</span></div>
+      <h2>Fixes asked for after posting are rising</h2>
+      <figure class="chart">
+        <script type="application/json">{"type": "columns", "labels": ["W41", "W42", "W43", "W44", "W45", "W46", "W47", "W48"],
+          "values": [6, 8, 7, 11, 9, 14, 13, 17], "target": 10, "targetLabel": "Team limit", "flag": "above"}</script>
+        <figcaption>Artefacts sent back for layout or colour fixes, by week. Sample figures.</figcaption>
+      </figure>
+    </section>
+
+    <section class="slide">
+      <div class="run"><span>The proposal</span><span>5</span></div>
+      <h2>One kit, inside every artefact</h2>
+      <div class="points bottom">
+        <div><h3>The look</h3><p>Geist and the app's colours, in light and dark.</p></div>
+        <div><h3>The skill</h3><p>Plain HTML and kit classes. No custom CSS.</p></div>
+        <div><h3>The checker</h3><p>Renders each page before it's saved, and says what to fix.</p></div>
+      </div>
+    </section>
+
+    <section class="slide ink">
+      <div class="run"><span>The ask</span><span>6</span></div>
+      <p class="statement">Try it with two agents for a week.</p>
+      <div class="points bottom">
+        <div><h3>Fewer fixes</h3><p>Artefacts sent back, against this month.</p></div>
+        <div><h3>Less CSS</h3><p>Lines each agent writes per page.</p></div>
+        <div><h3>Noticed</h3><p>Whether anyone asks what changed.</p></div>
+      </div>
+    </section>
+  </div>
+  <nav class="nav" aria-label="Slides">
+    <button class="btn" id="prev" aria-label="Previous slide">←</button>
+    <span id="count"></span>
+    <button class="btn" id="next" aria-label="Next slide">→</button>
+  </nav>
+</div>
+<script>
+  const stage = document.querySelector('.stage'), slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  const fit = () => stage.style.setProperty('--scale', Math.min(stage.clientWidth / 1920, stage.clientHeight / 1080) * 0.94);
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('current', k === i));
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('prev').disabled = i === 0;
+    document.getElementById('next').disabled = i === slides.length - 1;
+  }
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+  });
+  new ResizeObserver(fit).observe(stage); fit(); show(0);
+</script>
+</body>
+</html>

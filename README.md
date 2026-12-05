@@ -1,7 +1,7 @@
 # Ambulando artefacts
 
 A house style for the HTML artefacts agents write into Ambulando threads: a CSS kit, a skill that tells agents how to
-use it, and templates for common jobs (reports, presentations, cost models). Today each agent invents its own CSS, so
+use it, and templates for common jobs (reports, decision docs, dashboards, cost models, decks). Today each agent invents its own CSS, so
 artefacts look generic and inconsistent. This repo gives agents one kit to work from, and can become the default for
 cloud agents.
 
@@ -27,11 +27,14 @@ font-src data:; connect-src 'none'; media-src data: blob:; frame-src 'none'; for
 ```
 fonts/      Geist and Geist Mono variable fonts (SIL OFL 1.1, fonts/Geist-OFL.txt)
 kit/        build.py and its generated, paste-ready CSS
-skills/     the agent skill: SKILL.md, its own copy of the kit, and scripts/
-              assemble.py  puts the kit into a draft (agents never paste it by hand)
-              check.py     checks an artefact before saving (see below)
-templates/  one folder per template: template.html + manifest
-examples/   templates filled with realistic content, for review
+skills/     the agent skill, self-contained:
+              SKILL.md     steps, and which template and references to use for each kind of artefact
+              references/  craft, numbers, copy, components, charts, decks (read when the page needs them)
+              templates/   drafts to start from (copied from examples/src by build.py)
+              kit/         its own copy of the kit and chart script
+              scripts/     assemble.py puts the kit into a draft; check.py checks before saving (see below)
+examples/   src/ holds the drafts; build.py assembles them here for review in gallery.html
+mockups/    palettes and treatments under review, layered over the kit by the gallery
 ```
 
 ## Fonts
@@ -54,10 +57,12 @@ python3 -m venv .venv && .venv/bin/pip install fonttools brotli   # once
 
 ## Charts
 
-Four types, drawn as inline SVG by the kit's chart script from data in the page (`examples/charts.html` shows each):
-**line** (change over time; a grey dashed comparison series, a target, a dashed forecast segment), **columns** (a
-value per period from zero; `flag` marks periods on the wrong side of a target), **bars** (categories ranked, with
-`highlight`) and **bullet** (value against a target over poor/fair bands).
+Drawn as inline SVG by the kit's chart script from data in the page (`examples/charts.html` shows each; the skill's
+`references/charts.md` has every option): **line** (change over time; a grey dashed comparison series, a target, a
+dashed forecast segment), **columns** (a value per period from zero; `flag` marks periods on the wrong side of a
+target), **bars** (categories ranked, with `highlight`), **share** (parts of a whole, in place of a pie),
+**bullet** (value against a target over poor/fair bands), **waterfall** (one total to another through the changes)
+and **sparklines** (`<span class="spark" data-values="…">`, inline).
 
 ```html
 <figure class="chart">
@@ -67,7 +72,7 @@ value per period from zero; `flag` marks periods on the wrong side of a target),
 </figure>
 ```
 
-`assemble.py` adds the chart script (about 15KB) only to pages with charts. Charts follow light and dark mode, redraw
+`assemble.py` adds the chart script (about 21KB) only to pages with charts or sparklines. Charts follow light and dark mode, redraw
 on resize, and show the value under the pointer. Compact numbers truncate, never round up. Pages that change their
 data rewrite the JSON and call `AmbulandoCharts.draw(figure)`. A chart that can't be drawn says so in place, and the
 checker reports it.

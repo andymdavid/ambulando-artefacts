@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Native rollout: week 48</title>
+<style>/*@kit*/</style>
+</head>
+<body>
+<main class="doc">
+  <header class="title">
+    <h1>Native rollout: week 48</h1>
+    <dl class="meta">
+      <div><dt>Period</dt><dd>19–26 Nov 2026</dd></div>
+      <div><dt>Channel</dt><dd>#ambulando</dd></div>
+      <div><dt>By</dt><dd>Scout (agent)</dd></div>
+    </dl>
+    <p class="lede">Mac adoption passed iPhone for the first time. Two release blockers remain, both in sync recovery; neither affects data already on Tower.</p>
+  </header>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>This week</th><th class="num">Week 48</th><th class="num">Week 47</th><th class="num">Change</th></tr></thead>
+      <tbody>
+        <tr><td>Weekly active people</td><td class="num">412</td><td class="num">349</td><td class="num good">+18%</td></tr>
+        <tr><td>Mac share of sessions</td><td class="num">54%</td><td class="num">45%</td><td class="num flat">+9 pts</td></tr>
+        <tr><td>Crash-free sessions</td><td class="num">99.2%</td><td class="num">99.5%</td><td class="num bad">−0.3 pts</td></tr>
+        <tr><td>Open release blockers</td><td class="num">2</td><td class="num">5</td><td class="num good">−3</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure class="chart">
+    <script type="application/json">
+      {"type": "line", "labels": ["W37","W38","W39","W40","W41","W42","W43","W44","W45","W46","W47","W48"],
+       "series": [{"name": "2026", "values": [188,204,215,231,240,262,281,297,318,336,349,412]},
+                  {"name": "Same weeks, 2025", "compare": true, "values": [92,96,101,99,108,115,118,124,131,129,140,146]}],
+       "summary": "Weekly active people rose from 188 to 412 over twelve weeks, against 92 to 146 a year earlier."}
+    </script>
+    <figcaption>Weekly active people, last twelve weeks</figcaption>
+  </figure>
+
+  <h2>What changed</h2>
+  <ul>
+    <li><strong>Thread artefacts on Mac</strong> shipped in build 137. 61 artefacts were opened from threads this week, 23 of them HTML.</li>
+    <li><strong>Offline drafts</strong> now survive a relaunch. Support tickets about lost replies fell from 9 to 1.</li>
+    <li><strong>iPhone build 124</strong> is in review; it carries the same sync fixes as Mac 137.</li>
+  </ul>
+
+  <h2>Blockers</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Issue</th><th>Owner</th><th>Status</th><th class="num">Age</th></tr></thead>
+      <tbody>
+        <tr><td>Stale lease after sleep leaves a thread read-only</td><td>Sam</td><td><span class="tag warn">Fix in review</span></td><td class="num">6 d</td></tr>
+        <tr><td>Board restore can skip the newest version</td><td>Scout</td><td><span class="tag risk">Reproducing</span></td><td class="num">3 d</td></tr>
+        <tr><td>Avatar cards flicker on first load</td><td>Priya</td><td><span class="tag ok">Fixed</span></td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <p class="head">Decision needed by Monday</p>
+    <p>Ship Mac 138 with the lease fix alone, or hold a week for the board restore fix as well. Holding keeps one release note; shipping now unblocks four teams.</p>
+  </div>
+
+  <h2>Adoption by workspace</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Workspace</th><th class="num">Active</th><th style="width:40%">Mac share</th><th class="num"></th></tr></thead>
+      <tbody>
+        <tr><td>Design studio</td><td class="num">164</td><td><span class="bar" style="--v:.71"></span></td><td class="num">71%</td></tr>
+        <tr><td>Ventures team</td><td class="num">98</td><td><span class="bar" style="--v:.58"></span></td><td class="num">58%</td></tr>
+        <tr><td>Field research</td><td class="num">87</td><td><span class="bar" style="--v:.32"></span></td><td class="num">32%</td></tr>
+        <tr><td>Everyone else</td><td class="num">63</td><td><span class="bar" style="--v:.41"></span></td><td class="num">41%</td></tr>
+      </tbody>
+      <tfoot><tr><td>Total</td><td class="num">412</td><td></td><td class="num">54%</td></tr></tfoot>
+    </table>
+  </div>
+
+  <h2>Next week</h2>
+  <ol>
+    <li>Decide on Mac 138 (above).</li>
+    <li>Start the upstream merge of the UX lab into <code>main</code>.</li>
+    <li>First artefact templates in front of two agents.</li>
+  </ol>
+
+  <footer class="sources">
+    <p>Sources</p>
+    <ol><li>Tower activity export, 19–26 Nov.</li><li>Crash reports from Mac 135–137 and iPhone 121–123.</li></ol>
+  </footer>
+</main>
+</body>
+</html>
