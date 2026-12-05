@@ -180,12 +180,13 @@
 
   // Share: how a whole splits, as one bar per row (a pie's job, readably). parts: [[name, value], …], or rows:
   // [{label, parts}] to compare splits. Parts keep their order; the share labels sit above the segments that fit them.
+  // decimals: places in the shares (0 by default), so a share quoted elsewhere as 96.8% reads the same here.
   function share(figure, spec, fmt) {
     const rows = spec.rows || [{label: '', parts: spec.parts || []}], names = rows[0].parts.map(p => p[0]);
     const barH = rows.length > 1 ? 28 : 40, rowH = barH + 26, {svg, width} = frame(figure, rows.length * rowH + 2);
     figure.appendChild(svg);
     const labelW = rows.some(r => r.label) ? Math.min(width * 0.3, Math.max(...rows.map(r => measure(svg, r.label, 'label'))) + 12) : 0;
-    const pct = v => Math.round(v * 100) + '%';
+    const pct = v => (v * 100).toFixed(spec.decimals ?? 0) + '%';   // decimals: match the figure quoted elsewhere
     rows.forEach((r, i) => {
       const total = r.parts.reduce((t, p) => t + p[1], 0) || 1, x = scale(0, total, labelW, width), yy = i * rowH + 22;
       if (r.label) text(svg, 0, yy + barH / 2 + 5, r.label, {class: 'label'});

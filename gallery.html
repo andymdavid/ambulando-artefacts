@@ -38,7 +38,7 @@
   <figure><figcaption>Full window · 980pt</figcaption><iframe class="full" title="Full width"></iframe></figure>
 </main>
 <script>
-  const examples = { report: 'Report', presentation: 'Presentation', 'cost-model': 'Cost model', charts: 'Charts' };
+  const examples = { report: 'Report', decision: 'Decision', dashboard: 'Dashboard', presentation: 'Presentation', 'cost-model': 'Cost model', charts: 'Charts' };
   const frames = [...document.querySelectorAll('iframe')];
   let current = location.hash.slice(1) in examples ? location.hash.slice(1) : 'report';
   let theme = '';   // '' follows the system appearance, as the app's web view does

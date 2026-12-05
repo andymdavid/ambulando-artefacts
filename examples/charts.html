@@ -92,6 +92,8 @@ pre code { background: none; padding: 0; }
 .stat .label { font-size: 13px; color: var(--muted); }
 .stat .value { font-size: 26px; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: var(--s1); }
 .stat .note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.stat .note.good { color: var(--ok); } .stat .note.bad { color: var(--risk); }
+.stat .spark { display: block; width: 100%; height: 28px; margin-top: var(--s2); }   /* the trend under a figure */
 /* Change coloured by meaning, not direction: .good / .bad (a fall in cost is .good); .flat for neutral. */
 .good { color: var(--ok); } .bad { color: var(--risk); } .flat { color: var(--muted); }
 @media (max-width: 560px) { .stats { grid-template-columns: 1fr 1fr; } }
@@ -174,6 +176,7 @@ caption { caption-side: bottom; text-align: left; font-size: 12px; color: var(--
 /* Layout */
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s5); }
 .cols > * > :first-child { margin-top: 0; }
+* + .cols:has(> * > h2:first-child) { margin-top: var(--s7); }   /* columns that open with headings start a section */
 figure { margin-left: 0; margin-right: 0; }
 figcaption { font-size: 12px; color: var(--muted); margin-top: var(--s2); }
 .sources { margin-top: var(--s8); font-size: 13px; color: var(--muted); }
@@ -592,12 +595,13 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 
   // Share: how a whole splits, as one bar per row (a pie's job, readably). parts: [[name, value], …], or rows:
   // [{label, parts}] to compare splits. Parts keep their order; the share labels sit above the segments that fit them.
+  // decimals: places in the shares (0 by default), so a share quoted elsewhere as 96.8% reads the same here.
   function share(figure, spec, fmt) {
     const rows = spec.rows || [{label: '', parts: spec.parts || []}], names = rows[0].parts.map(p => p[0]);
     const barH = rows.length > 1 ? 28 : 40, rowH = barH + 26, {svg, width} = frame(figure, rows.length * rowH + 2);
     figure.appendChild(svg);
     const labelW = rows.some(r => r.label) ? Math.min(width * 0.3, Math.max(...rows.map(r => measure(svg, r.label, 'label'))) + 12) : 0;
-    const pct = v => Math.round(v * 100) + '%';
+    const pct = v => (v * 100).toFixed(spec.decimals ?? 0) + '%';   // decimals: match the figure quoted elsewhere
     rows.forEach((r, i) => {
       const total = r.parts.reduce((t, p) => t + p[1], 0) || 1, x = scale(0, total, labelW, width), yy = i * rowH + 22;
       if (r.label) text(svg, 0, yy + barH / 2 + 5, r.label, {class: 'label'});
