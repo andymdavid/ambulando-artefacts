@@ -47,10 +47,26 @@ class StockAIPage(unittest.TestCase):
                 self.assertLessEqual(RENDER_RULES, {f['rule'] for f in report['warnings']})
 
 
+class BrokenChart(unittest.TestCase):
+    @unittest.skipUnless(ENGINES, 'no engine to render with')
+    def test_failed_charts_are_reported(self):
+        sys.path.insert(0, str(CHECK.parent))
+        import assemble
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / 'broken.html'
+            page.write_text(assemble.assemble((ROOT / 'tests' / 'fixtures' / 'broken-chart.src.html').read_text()))
+            code, report = run(page)
+        failed = [f for f in report['warnings'] if f['rule'] == 'chart-failed']
+        self.assertEqual(code, 0)
+        self.assertEqual(len(failed), 2, report['warnings'])
+        self.assertTrue(any('Unknown chart type' in f['message'] for f in failed))
+
+
 class Examples(unittest.TestCase):
     def test_examples_are_clean(self):
         for engine in ENGINES or ['']:
-            for name in ('report', 'presentation', 'cost-model'):
+            for name in ('report', 'presentation', 'cost-model', 'charts'):
                 with self.subTest(engine=engine, example=name):
                     code, report = run(ROOT / 'examples' / f'{name}.html', *(['--engine', engine] if engine else ['--static']))
                     self.assertEqual(code, 0)

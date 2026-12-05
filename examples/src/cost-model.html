@@ -41,6 +41,16 @@
     </section>
   </div>
 
+  <h2>Against budget</h2>
+  <figure class="chart" id="budget">
+    <script type="application/json">{"type": "bullet", "items": []}</script>
+    <figcaption>The year's total against an £18,000 budget. Bands: under £12,000, £12,000–£16,000, above.</figcaption>
+  </figure>
+  <figure class="chart" id="monthly">
+    <script type="application/json">{"type": "columns", "labels": [], "values": []}</script>
+    <figcaption>Cost by month against the £1,500 monthly budget; months over budget stand out</figcaption>
+  </figure>
+
   <h2>By month</h2>
   <div class="table-wrap">
     <table>
@@ -73,6 +83,11 @@
     $('a12').textContent = rows[11].a;
     $('m12-note').textContent = (rows[11].total / rows[0].total).toFixed(1) + '× January';
     $('a12-note').textContent = 'from ' + rows[0].a; $('per').textContent = gbp(t.total / agentMonths);
+    const chart = (id, spec) => { const f = $(id); f.querySelector('script').textContent = JSON.stringify(spec); window.AmbulandoCharts?.draw(f); };
+    chart('monthly', {type: 'columns', labels: rows.map(r => r.m), values: rows.map(r => Math.round(r.total)), target: 1500,
+      targetLabel: 'Budget', flag: 'above', format: {prefix: '£', decimals: 0}});
+    chart('budget', {type: 'bullet', format: {prefix: '£', decimals: 0},
+      items: [{label: 'Year total', value: Math.round(t.total), target: 18000, bands: [12000, 16000], max: Math.max(24000, t.total * 1.1)}]});
     const share = t.fee / t.total;
     $('note').innerHTML = share > 0.25
       ? `<p class="head">The platform fee is ${Math.round(share * 100)}% of the year</p><p>At this scale the fixed fee dominates; usage pricing alone would be cheaper.</p>`

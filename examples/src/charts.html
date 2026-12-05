@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charts in the kit</title>
+<style>/*@kit*/</style>
+</head>
+<body>
+<main class="doc">
+  <header class="title">
+    <h1>Charts in the kit</h1>
+    <p class="lede">Four types, drawn from data in the page. Each answers one question and shows what it's compared with.</p>
+  </header>
+
+  <h2>Line: change over time</h2>
+  <p>A comparison series is grey and dashed. The last point carries its value. <code>partial</code> dashes the last segment, for a forecast. (Never plot a period so far against whole periods: it shows a drop that isn't there.)</p>
+  <figure class="chart">
+    <script type="application/json">
+      {"type": "line", "labels": ["Jun","Jul","Aug","Sep","Oct","Nov","Dec"], "partial": true, "target": 40000,
+       "targetLabel": "Goal", "format": {"prefix": "£", "decimals": 0},
+       "series": [{"name": "Revenue", "values": [21400,24900,27300,31800,34100,38600,41300]},
+                  {"name": "Last year", "compare": true, "values": [15200,16100,17900,19300,22800,24100,26500]}]}
+    </script>
+    <figcaption>Monthly revenue; December is a forecast</figcaption>
+  </figure>
+
+  <h2>Columns: a value per period</h2>
+  <p>From zero. <code>flag</code> marks the periods on the wrong side of a target; the rest stay quiet.</p>
+  <figure class="chart">
+    <script type="application/json">
+      {"type": "columns", "labels": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "values": [42,38,51,67,44,12,9],
+       "target": 50, "targetLabel": "Limit", "flag": "above", "format": {"suffix": " min"}}
+    </script>
+    <figcaption>Median first reply time by day, against the 50-minute limit</figcaption>
+  </figure>
+
+  <h2>Bars: comparing categories</h2>
+  <p>Ranked, longest first, with the value at the end. <code>highlight</code> picks out one category.</p>
+  <figure class="chart">
+    <script type="application/json">
+      {"type": "bars", "highlight": "Search", "format": {"suffix": "%"},
+       "items": [["Direct", 31], ["Search", 27], ["Referral from partners", 18], ["Newsletter", 14], ["Social", 10]]}
+    </script>
+    <figcaption>Share of new sign-ups by source, November</figcaption>
+  </figure>
+
+  <h2>Bullet: progress against a target</h2>
+  <p>The bar is the value, the tick the target, the grey bands what counts as poor and fair.</p>
+  <figure class="chart">
+    <script type="application/json">
+      {"type": "bullet", "format": {"suffix": "%"},
+       "items": [{"label": "Activation", "value": 62, "target": 70, "bands": [40, 60], "max": 100},
+                 {"label": "Week 4 retention", "value": 48, "target": 45, "bands": [30, 40], "max": 100},
+                 {"label": "Revenue to plan", "value": 1.42, "target": 1.6, "bands": [1, 1.4], "max": 2, "format": {"prefix": "£", "suffix": "M"}}]}
+    </script>
+    <figcaption>Quarter to date against targets</figcaption>
+  </figure>
+</main>
+</body>
+</html>

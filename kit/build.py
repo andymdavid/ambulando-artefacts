@@ -74,7 +74,7 @@ def main() -> None:
     # The skill carries its own copy, so it works when installed on its own.
     skill_kit = ROOT / 'skills' / 'ambulando-artefacts' / 'kit'
     skill_kit.mkdir(parents=True, exist_ok=True)
-    for name in ('kit.css', 'kit-mono.css'):
+    for name in ('kit.css', 'kit-mono.css', 'charts.js'):
         (skill_kit / name).write_text((KIT / name).read_text())
     assemble_examples()
     for file, before, after in sizes:
@@ -84,10 +84,13 @@ def main() -> None:
 
 
 def assemble_examples() -> None:
-    """examples/src/*.html -> examples/*.html: the kit replaces `/*@kit*/` (or `/*@kit-mono*/`), the app's CSP goes first."""
+    """examples/src/*.html -> examples/*.html through the skill's own assemble step, with the app's CSP first."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('assemble', ROOT / 'skills' / 'ambulando-artefacts' / 'scripts' / 'assemble.py')
+    assemble = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(assemble)
     for src in sorted((EXAMPLES / 'src').glob('*.html')):
-        html = src.read_text()
-        html = html.replace('/*@kit-mono*/', (KIT / 'kit-mono.css').read_text()).replace('/*@kit*/', (KIT / 'kit.css').read_text())
+        html = assemble.assemble(src.read_text())
         html = html.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{CSP}">', 1)
         (EXAMPLES / src.name).write_text(html)
         print(f'examples/{src.name}: {len(html.encode()) / 1024:.0f}KB')

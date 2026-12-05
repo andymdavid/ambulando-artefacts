@@ -141,6 +141,13 @@ function frameChecks(w, d) {
     outer.slice(0, 3).forEach(el => add('overflow', 'Wider than the window (' + Math.round(el.getBoundingClientRect().right) + 'px of ' + vw + 'px); it scrolls sideways or is cut off. Wrap tables in .table-wrap, let text wrap.', el));
   }
 
+  // Charts that did not draw (bad data, unknown type, or no chart script).
+  d.querySelectorAll('figure.chart').forEach(f => {
+    const error = f.querySelector('.chart-error');
+    if (error) add('chart-failed', error.textContent, f);
+    else if (!f.querySelector('svg')) add('chart-failed', 'This chart did not draw. Assemble the draft with scripts/assemble.py so the chart script is included.', f);
+  });
+
   // Slides: content must stay inside the 1920x1080 stage.
   d.querySelectorAll('.slide').forEach((slide, i) => {
     const sr = slide.getBoundingClientRect();

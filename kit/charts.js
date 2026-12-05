@@ -1,0 +1,212 @@
+/* Ambulando artefact charts 0.2: inline SVG from data in the page; no libraries, no network.
+   Markup: a figure with class "chart" holding a JSON script (type application/json) with the chart's data, then
+   a figcaption saying what the chart shows. Types: line, columns, bars, bullet. Colours come from the kit's tokens,
+   so charts follow light and dark mode. (No closing script tag in this comment: it would end the script early.) */
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (name, attrs = {}, parent) => {
+    const node = document.createElementNS(NS, name);
+    for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null) node.setAttribute(k, v);
+    if (parent) parent.appendChild(node);
+    return node;
+  };
+  const text = (parent, x, y, value, attrs = {}) => { const t = el('text', {x, y, ...attrs}, parent); t.textContent = value; return t; };
+
+  // Numbers: as precise as the reader needs; compact values truncate, never round up.
+  const truncate = (v, d) => Math.trunc(v * 10 ** d) / 10 ** d;
+  const compact = v => {
+    const a = Math.abs(v);
+    if (a >= 1e9) return truncate(v / 1e9, 1) + 'B';
+    if (a >= 1e6) return truncate(v / 1e6, 1) + 'M';
+    if (a >= 1e5) return truncate(v / 1e3, 0) + 'k';
+    if (a >= 1e3) return truncate(v / 1e3, 1) + 'k';
+    return String(Math.round(v * 100) / 100);
+  };
+  const formatter = spec => {
+    const pre = spec.prefix || '', suf = spec.suffix || '';
+    const exact = v => v === null || v === undefined ? '—' : pre + Number(v).toLocaleString('en-GB', {maximumFractionDigits: spec.decimals ?? 2}) + suf;
+    const short = v => v === null || v === undefined ? '—' : pre + compact(v) + suf;
+    return {exact, short};
+  };
+
+  // Axis: a few round ticks.
+  const ticks = (lo, hi, count = 5) => {
+    if (lo === hi) { hi = lo + 1; }
+    const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+    const start = Math.floor(lo / step) * step, out = [];
+    for (let v = start; v <= hi + step * 0.001; v += step) out.push(Math.round(v / step) * step);
+    if (out[out.length - 1] < hi) out.push(out[out.length - 1] + step);
+    return out;
+  };
+  const labelled = (n, every) => { const keep = new Set(); for (let i = n - 1; i >= 0; i -= every) keep.add(i); return keep; };
+  const scale = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0 || 1) * (r1 - r0);
+  const measure = (svg, value, cls) => { const t = text(svg, 0, 0, value, {class: cls}); const w = t.getComputedTextLength(); t.remove(); return w; };
+
+  function frame(figure, height) {
+    const width = Math.max(240, figure.clientWidth);
+    const svg = el('svg', {width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', class: 'chart-svg'});
+    return {svg, width, height};
+  }
+
+  // Line: time on x. Compare series are grey and dashed; partial: true dashes the last segment, for a forecast.
+  function line(figure, spec, fmt) {
+    const labels = spec.labels || [], series = spec.series || [];
+    const all = series.flatMap(s => s.values).concat(spec.target ?? []).filter(v => v !== null && v !== undefined);
+    const lo = spec.zero === false ? Math.min(...all) : Math.min(0, ...all), hi = Math.max(...all);
+    const ys = ticks(lo, hi);
+    const {svg, width, height} = frame(figure, figure.clientWidth < 480 ? 200 : 240);
+    figure.appendChild(svg);
+    const targetText = spec.target !== undefined ? (spec.targetLabel || 'Target') + ' ' + fmt.short(spec.target) : '';
+    const left = Math.max(...ys.map(v => measure(svg, fmt.short(v), 'axis'))) + 10, top = 12, bottom = 28;
+    const right = 16 + Math.max(measure(svg, fmt.short(series.find(s => !s.compare)?.values.at(-1) ?? 0), 'end'), targetText ? measure(svg, targetText, 'axis') : 0);
+    const x = scale(0, Math.max(1, labels.length - 1), left, width - right), y = scale(ys[0], ys.at(-1), height - bottom, top);
+    ys.forEach(v => { el('line', {x1: left, x2: width - right, y1: y(v), y2: y(v), class: v === 0 ? 'zero' : 'grid'}, svg); text(svg, left - 8, y(v) + 4, fmt.short(v), {class: 'axis', 'text-anchor': 'end'}); });
+    const shown = labelled(labels.length, Math.ceil(labels.length / Math.max(2, Math.floor((width - left - right) / 56))));
+    labels.forEach((l, i) => { if (shown.has(i)) text(svg, x(i), height - 8, l, {class: 'axis', 'text-anchor': i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle'}); });
+    if (targetText) {
+      el('line', {x1: left, x2: width - right + 4, y1: y(spec.target), y2: y(spec.target), class: 'target'}, svg);
+      text(svg, width - right + 8, y(spec.target) + 4, targetText, {class: 'axis target-label'});
+    }
+    const path = (values, from, to) => values.slice(from, to + 1).map((v, k) => v === null ? null : [x(from + k), y(v)]).filter(Boolean).map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+    [...series].sort((a, b) => (b.compare ? 1 : 0) - (a.compare ? 1 : 0)).forEach(s => {
+      const cls = s.compare ? 'series compare' : 'series';
+      const last = s.values.length - 1;
+      if (spec.partial && !s.compare && last > 0) {
+        el('path', {d: path(s.values, 0, last - 1), class: cls}, svg);
+        el('path', {d: path(s.values, last - 1, last), class: cls + ' partial'}, svg);
+      } else el('path', {d: path(s.values, 0, last), class: cls}, svg);
+    });
+    const main = series.find(s => !s.compare);
+    if (main) {
+      const i = main.values.length - 1;
+      el('circle', {cx: x(i), cy: y(main.values[i]), r: 3.5, class: 'dot'}, svg);
+      text(svg, x(i) + 8, y(main.values[i]) + 4, fmt.short(main.values[i]), {class: 'end'});
+    }
+    // Hover: the values at the nearest point.
+    const scrub = el('g', {class: 'scrub', visibility: 'hidden'}, svg), rule = el('line', {y1: top, y2: height - bottom, class: 'scrub-rule'}, scrub);
+    const tip = el('text', {class: 'tip', y: top + 10}, scrub);
+    svg.addEventListener('pointermove', e => {
+      const box = svg.getBoundingClientRect(), i = Math.round(scale(left, width - right, 0, labels.length - 1)(e.clientX - box.left));
+      if (i < 0 || i >= labels.length) return scrub.setAttribute('visibility', 'hidden');
+      scrub.setAttribute('visibility', 'visible'); rule.setAttribute('x1', x(i)); rule.setAttribute('x2', x(i));
+      tip.textContent = labels[i] + '  ' + series.map(s => (series.length > 1 ? s.name + ' ' : '') + fmt.exact(s.values[i])).join('   ');
+      const w = tip.getComputedTextLength();
+      tip.setAttribute('x', Math.min(Math.max(x(i) - w / 2, left), width - right - w));
+    });
+    svg.addEventListener('pointerleave', () => scrub.setAttribute('visibility', 'hidden'));
+    return series.length > 1 ? series.map(s => ({name: s.name, compare: s.compare})) : [];
+  }
+
+  // Columns: a value per period, from zero. highlight: index of the one column to stand out; target: a level line.
+  function columns(figure, spec, fmt) {
+    const labels = spec.labels || [], values = spec.values || [];
+    const ys = ticks(Math.min(0, ...values), Math.max(...values, spec.target ?? 0));
+    const {svg, width, height} = frame(figure, figure.clientWidth < 480 ? 200 : 240);
+    figure.appendChild(svg);
+    const targetText = spec.target !== undefined ? (spec.targetLabel || 'Target') + ' ' + fmt.short(spec.target) : '';
+    const left = Math.max(...ys.map(v => measure(svg, fmt.short(v), 'axis'))) + 10, top = 12, bottom = 28;
+    const right = targetText ? measure(svg, targetText, 'axis') + 14 : 8;
+    const y = scale(ys[0], ys.at(-1), height - bottom, top), band = (width - left - right) / values.length, gap = Math.min(8, band * 0.25);
+    ys.forEach(v => { el('line', {x1: left, x2: width - right, y1: y(v), y2: y(v), class: v === 0 ? 'zero' : 'grid'}, svg); text(svg, left - 8, y(v) + 4, fmt.short(v), {class: 'axis', 'text-anchor': 'end'}); });
+    const shown = labelled(values.length, Math.ceil(values.length / Math.max(2, Math.floor((width - left - right) / 44))));
+    values.forEach((v, i) => {
+      const x0 = left + i * band + gap / 2, h = Math.abs(y(v) - y(0));
+      // flag: "above" or "below" marks the columns on the wrong side of the target, so the problem is what stands out.
+      const flagged = spec.target !== undefined && ((spec.flag === 'above' && v > spec.target) || (spec.flag === 'below' && v < spec.target));
+      // With a flag set, the rest stay quiet: colour only where something needs attention.
+      const tone = flagged ? ' flagged' : spec.flag ? ' muted' : spec.highlight === undefined || spec.highlight === i ? '' : ' muted';
+      const bar = el('rect', {x: x0, y: Math.min(y(v), y(0)), width: band - gap, height: Math.max(1, h), rx: 2, class: 'col' + tone}, svg);
+      el('title', {}, bar).textContent = (labels[i] || '') + ' ' + fmt.exact(v);
+      if (shown.has(i)) text(svg, x0 + (band - gap) / 2, height - 8, labels[i] || '', {class: 'axis', 'text-anchor': 'middle'});
+    });
+    if (targetText) {
+      el('line', {x1: left, x2: width - right + 4, y1: y(spec.target), y2: y(spec.target), class: 'target'}, svg);
+      text(svg, width - right + 8, y(spec.target) + 4, targetText, {class: 'axis target-label'});
+    }
+    return [];
+  }
+
+  // Bars: categories ranked, longest first, value at the end. highlight: the one category to stand out.
+  function bars(figure, spec, fmt) {
+    const rows = (spec.items || []).map(([label, value]) => ({label, value}));
+    if (spec.sort !== false) rows.sort((a, b) => b.value - a.value);
+    const rowH = 30, {svg, width} = frame(figure, rows.length * rowH + 4);
+    figure.appendChild(svg);
+    const labelW = Math.min(width * 0.38, Math.max(...rows.map(r => measure(svg, r.label, 'label'))) + 12);
+    const valueW = Math.max(...rows.map(r => measure(svg, fmt.short(r.value), 'value'))) + 10;
+    const max = Math.max(...rows.map(r => r.value), spec.target ?? 0), x = scale(0, max || 1, labelW, width - valueW);
+    rows.forEach((r, i) => {
+      const yy = i * rowH + 2, lit = spec.highlight === undefined || spec.highlight === r.label;
+      const label = text(svg, 0, yy + 19, r.label, {class: 'label'});
+      while (label.getComputedTextLength() > labelW - 12 && label.textContent.length > 4) label.textContent = label.textContent.slice(0, -2) + '…';
+      el('rect', {x: labelW, y: yy + 7, width: Math.max(1, x(r.value) - labelW), height: 16, rx: 2, class: 'col' + (lit ? '' : ' muted')}, svg);
+      text(svg, x(r.value) + 6, yy + 19, fmt.short(r.value), {class: 'value'});
+    });
+    if (spec.target !== undefined) el('line', {x1: x(spec.target), x2: x(spec.target), y1: 0, y2: rows.length * rowH + 4, class: 'target'}, svg);
+    return [];
+  }
+
+  // Bullet: value against a target, over quiet bands (e.g. [poor, fair] thresholds up to max).
+  function bullet(figure, spec, fmt) {
+    const rows = spec.items || [], rowH = 44, {svg, width} = frame(figure, rows.length * rowH);
+    figure.appendChild(svg);
+    const labelW = Math.min(width * 0.38, Math.max(...rows.map(r => measure(svg, r.label, 'label'))) + 12);
+    const valueW = Math.max(...rows.map(r => measure(svg, (r.format ? formatter(r.format) : fmt).short(r.value), 'value'))) + 10;
+    rows.forEach((r, i) => {
+      const f = r.format ? formatter(r.format) : fmt, max = r.max ?? Math.max(r.value, r.target ?? 0) * 1.15, x = scale(0, max, labelW, width - valueW), yy = i * rowH;
+      text(svg, 0, yy + 20, r.label, {class: 'label'});
+      if (r.target !== undefined) text(svg, 0, yy + 36, 'target ' + f.short(r.target), {class: 'axis'});
+      const bands = [...(r.bands || []), max];
+      bands.forEach((b, k) => el('rect', {x: x(k ? bands[k - 1] : 0), y: yy + 6, width: Math.max(0, x(b) - x(k ? bands[k - 1] : 0)), height: 22, class: 'band band-' + Math.min(k, 2)}, svg));
+      el('rect', {x: labelW, y: yy + 13, width: Math.max(1, x(Math.min(r.value, max)) - labelW), height: 8, rx: 1, class: 'col'}, svg);
+      if (r.target !== undefined) el('line', {x1: x(r.target), x2: x(r.target), y1: yy + 4, y2: yy + 30, class: 'tick'}, svg);
+      text(svg, width - valueW + 10, yy + 22, f.short(r.value), {class: 'value'});
+    });
+    return [];
+  }
+
+  const TYPES = {line, columns, bars, bullet};
+
+  function draw(figure) {
+    const source = figure.querySelector('script[type="application/json"]');
+    if (!source) return;
+    let spec;
+    try { spec = JSON.parse(source.textContent); } catch (e) { throw new Error('Chart data is not valid JSON: ' + e.message); }
+    const kind = TYPES[spec.type];
+    if (!kind) throw new Error('Unknown chart type "' + spec.type + '"; use line, columns, bars or bullet.');
+    figure.querySelectorAll('.chart-svg, .chart-key').forEach(n => n.remove());
+    const fmt = formatter(spec.format || {});
+    const caption = figure.querySelector('figcaption');
+    const key = kind(figure, spec, fmt);
+    const svg = figure.querySelector('.chart-svg');
+    svg.setAttribute('aria-label', (caption ? caption.textContent.trim() + '. ' : '') + (spec.summary || ''));
+    if (caption) figure.appendChild(caption);
+    if (key.length) {
+      const legend = document.createElement('div');
+      legend.className = 'chart-key';
+      key.forEach(k => { const s = document.createElement('span'); s.className = k.compare ? 'compare' : ''; s.textContent = k.name; legend.appendChild(s); });
+      figure.insertBefore(legend, svg);
+    }
+  }
+
+  const figures = [...document.querySelectorAll('figure.chart')];
+  // A chart that can't be drawn says so in place, and the error still reaches the console and the checker.
+  const drawAll = () => figures.forEach(figure => {
+    try { draw(figure); } catch (e) {
+      figure.querySelectorAll('.chart-svg, .chart-key, .chart-error').forEach(n => n.remove());
+      const note = document.createElement('p'); note.className = 'chart-error'; note.textContent = 'This chart could not be drawn. ' + e.message;
+      figure.insertBefore(note, figure.querySelector('figcaption'));
+      setTimeout(() => { throw e; });
+    }
+  });
+  // Pages that change their data (sliders, toggles) rewrite the JSON and call AmbulandoCharts.draw(figure).
+  window.AmbulandoCharts = {draw: figure => { if (!figures.includes(figure)) figures.push(figure); drawAll(); }};
+  let width = 0;
+  // Redraw on width changes only, in the next frame: drawing inside the callback would change the height it reports.
+  let pending = 0;
+  new ResizeObserver(() => {
+    if (document.body.clientWidth === width || pending) return;
+    pending = requestAnimationFrame(() => { pending = 0; width = document.body.clientWidth; drawAll(); });
+  }).observe(document.body);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(drawAll);
+})();

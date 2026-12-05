@@ -52,6 +52,26 @@ python3 -m venv .venv && .venv/bin/pip install fonttools brotli   # once
 .venv/bin/python kit/build.py
 ```
 
+## Charts
+
+Four types, drawn as inline SVG by the kit's chart script from data in the page (`examples/charts.html` shows each):
+**line** (change over time; a grey dashed comparison series, a target, a dashed forecast segment), **columns** (a
+value per period from zero; `flag` marks periods on the wrong side of a target), **bars** (categories ranked, with
+`highlight`) and **bullet** (value against a target over poor/fair bands).
+
+```html
+<figure class="chart">
+  <script type="application/json">{"type": "columns", "labels": ["Jan", "Feb"], "values": [1005, 1080],
+    "target": 1500, "targetLabel": "Budget", "flag": "above", "format": {"prefix": "£", "decimals": 0}}</script>
+  <figcaption>Cost by month against the monthly budget</figcaption>
+</figure>
+```
+
+`assemble.py` adds the chart script (about 15KB) only to pages with charts. Charts follow light and dark mode, redraw
+on resize, and show the value under the pointer. Compact numbers truncate, never round up. Pages that change their
+data rewrite the JSON and call `AmbulandoCharts.draw(figure)`. A chart that can't be drawn says so in place, and the
+checker reports it.
+
 ## The checker
 
 `skills/ambulando-artefacts/scripts/check.py artefact.html` runs before an agent saves. Only two things block a save:
