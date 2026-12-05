@@ -183,6 +183,11 @@ figcaption { font-size: 12px; color: var(--muted); margin-top: var(--s2); }
 .field { display: grid; gap: var(--s1); font-size: 13px; color: var(--fg-2); }
 .field output { font-variant-numeric: tabular-nums; color: var(--fg); font-weight: 500; }
 .field .row { display: flex; justify-content: space-between; gap: var(--s3); }
+.field .source { font-size: 12px; color: var(--muted); }   /* where an assumption comes from */
+/* Segmented: one choice from a few, e.g. Low / Base / High scenarios. Buttons with aria-pressed. */
+.segmented { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; background: var(--fill); border-radius: var(--r-control); }
+.segmented button { font: inherit; font-size: 13px; color: var(--fg-2); background: transparent; border: 0; border-radius: 4px; min-height: 28px; padding: 0 var(--s3); cursor: pointer; }
+.segmented button[aria-pressed="true"] { background: var(--raised); color: var(--fg); font-weight: 500; box-shadow: 0 0 0 1px var(--border-strong); }
 input[type="number"], input[type="text"], select {
   font: inherit; font-size: 14px; color: var(--fg); background: var(--bg);
   border: 1px solid var(--border-strong); border-radius: var(--r-control); padding: 6px var(--s3); min-height: 32px; width: 100%;
@@ -323,12 +328,15 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
   <div class="cols">
     <section>
       <h2>Assumptions</h2>
-      <div style="display:grid;gap:var(--s4);margin-top:var(--s3)">
-        <label class="field"><span class="row"><span>Agents at start</span><output id="o-agents"></output></span><input type="range" id="agents" min="1" max="40" value="8"></label>
-        <label class="field"><span class="row"><span>Monthly growth</span><output id="o-growth"></output></span><input type="range" id="growth" min="0" max="25" value="10"></label>
-        <label class="field"><span class="row"><span>Runs per agent per day</span><output id="o-runs"></output></span><input type="range" id="runs" min="1" max="60" value="18"></label>
-        <label class="field"><span class="row"><span>Cost per run</span><output id="o-cost"></output></span><input type="range" id="cost" min="2" max="60" value="14"></label>
-        <label class="field"><span class="row"><span>Platform fee per month</span><output id="o-fee"></output></span><input type="range" id="fee" min="0" max="2000" step="50" value="400"></label>
+      <div class="segmented" role="group" aria-label="Scenario" style="margin-top:var(--s3)">
+        <button type="button" data-scenario="low" aria-pressed="false">Low</button><button type="button" data-scenario="base" aria-pressed="true">Base</button><button type="button" data-scenario="high" aria-pressed="false">High</button>
+      </div>
+      <div style="display:grid;gap:var(--s4);margin-top:var(--s4)">
+        <label class="field"><span class="row"><span>Agents at start</span><output id="o-agents"></output></span><input type="range" id="agents" min="1" max="40" value="8"><span class="source">Agents live in #operations on 26 Nov</span></label>
+        <label class="field"><span class="row"><span>Monthly growth</span><output id="o-growth"></output></span><input type="range" id="growth" min="0" max="25" value="10"><span class="source">Estimate; the last three months averaged 9%</span></label>
+        <label class="field"><span class="row"><span>Runs per agent per day</span><output id="o-runs"></output></span><input type="range" id="runs" min="1" max="60" value="18"><span class="source">Median from Tower activity, November</span></label>
+        <label class="field"><span class="row"><span>Cost per run</span><output id="o-cost"></output></span><input type="range" id="cost" min="2" max="60" value="14"><span class="source">Provider price list, December 2026</span></label>
+        <label class="field"><span class="row"><span>Platform fee per month</span><output id="o-fee"></output></span><input type="range" id="fee" min="0" max="2000" step="50" value="400"><span class="source">Quote of 14 Nov, fixed for 12 months</span></label>
       </div>
     </section>
     <section>
@@ -353,6 +361,12 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
     <figcaption>Cost by month against the £1,500 monthly budget; months over budget stand out</figcaption>
   </figure>
 
+  <h2>Against the October plan</h2>
+  <figure class="chart" id="bridge">
+    <script type="application/json">{"type": "waterfall", "steps": []}</script>
+    <figcaption>From the October plan (11 agents, 6% growth, 18 runs a day, £0.13 a run) to this forecast. Each change is applied in turn, in this order.</figcaption>
+  </figure>
+
   <h2>By month</h2>
   <div class="table-wrap">
     <table>
@@ -366,6 +380,9 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
   const $ = id => document.getElementById(id);
   const gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const SCENARIOS = {low: {growth: 5, runs: 12, cost: 12}, base: {growth: 10, runs: 18, cost: 14}, high: {growth: 15, runs: 26, cost: 16}};
+  const PLAN = {agents: 11, growth: 0.06, runs: 18, cost: 0.13, fee: 400};
+  const yearTotal = a => { let t = 0; for (let m = 0; m < 12; m++) t += Math.round(a.agents * Math.pow(1 + a.growth, m)) * a.runs * 30 * a.cost + a.fee; return t; };
   function update() {
     const agents = +$('agents').value, growth = +$('growth').value / 100, runs = +$('runs').value,
           cost = +$('cost').value / 100, fee = +$('fee').value;
@@ -390,12 +407,22 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
       targetLabel: 'Budget', flag: 'above', format: {prefix: '£', decimals: 0}});
     chart('budget', {type: 'bullet', format: {prefix: '£', decimals: 0},
       items: [{label: 'Year total', value: Math.round(t.total), target: 18000, bands: [12000, 16000], max: Math.max(24000, t.total * 1.1)}]});
+    // Bridge: change one assumption at a time, from the plan to these settings.
+    const now = {agents, growth, runs, cost, fee}, steps = [], names = {agents: 'Agents at start', growth: 'Monthly growth', runs: 'Runs per agent', cost: 'Cost per run', fee: 'Platform fee'};
+    let at = {...PLAN}, prev = yearTotal(at);
+    for (const k of Object.keys(names)) { at = {...at, [k]: now[k]}; const next = yearTotal(at); if (Math.round(next - prev)) steps.push([names[k], Math.round(next - prev)]); prev = next; }
+    chart('bridge', {type: 'waterfall', good: 'down', format: {prefix: '£', decimals: 0}, start: ['October plan', Math.round(yearTotal(PLAN))], steps, end: 'This forecast'});
     const share = t.fee / t.total;
     $('note').innerHTML = share > 0.25
       ? `<p class="head">The platform fee is ${Math.round(share * 100)}% of the year</p><p>At this scale the fixed fee dominates; usage pricing alone would be cheaper.</p>`
       : `<p class="head">Usage is ${Math.round((1 - share) * 100)}% of the year</p><p>Cost per run matters most here: every 1p off a run saves ${gbp(t.runs / 100)} a year.</p>`;
   }
-  document.querySelectorAll('input').forEach(i => i.addEventListener('input', update));
+  const pressed = name => document.querySelectorAll('[data-scenario]').forEach(b => b.setAttribute('aria-pressed', b.dataset.scenario === name));
+  document.querySelectorAll('[data-scenario]').forEach(b => b.addEventListener('click', () => {
+    const s = SCENARIOS[b.dataset.scenario]; for (const k in s) $(k).value = s[k]; pressed(b.dataset.scenario); update();
+  }));
+  // Moving a slider leaves the named scenarios: none is pressed until one is chosen again.
+  document.querySelectorAll('input').forEach(i => i.addEventListener('input', () => { pressed(null); update(); }));
   update();
 </script>
 <script>
