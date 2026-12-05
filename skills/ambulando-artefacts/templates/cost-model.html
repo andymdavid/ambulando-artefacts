@@ -34,8 +34,8 @@
     </section>
     <section>
       <h2>Over 12 months</h2>
-      <div class="stats" style="grid-template-columns:1fr 1fr;margin-top:var(--s3)">
-        <div class="stat"><div class="label">Total</div><div class="value" id="total"></div><div class="note">12 months</div></div>
+      <div class="stats tiles" style="grid-template-columns:1fr 1fr;margin-top:var(--s3)">
+        <div class="stat accent"><div class="label">Total</div><div class="value" id="total"></div><div class="note">12 months</div></div>
         <div class="stat"><div class="label">December</div><div class="value" id="m12"></div><div class="note" id="m12-note"></div></div>
         <div class="stat"><div class="label">Agents by December</div><div class="value" id="a12"></div><div class="note" id="a12-note"></div></div>
         <div class="stat"><div class="label">Per agent a month</div><div class="value" id="per"></div><div class="note">average</div></div>
@@ -45,6 +45,7 @@
   </div>
 
   <h2>Against budget</h2>
+  <section class="panel">
   <figure class="chart" id="budget">
     <script type="application/json">{"type": "bullet", "items": []}</script>
     <figcaption>The year's total against an £18,000 budget. Bands: under £12,000, £12,000–£16,000, above.</figcaption>
@@ -53,12 +54,15 @@
     <script type="application/json">{"type": "columns", "labels": [], "values": []}</script>
     <figcaption>Cost by month against the £1,500 monthly budget; months over budget stand out</figcaption>
   </figure>
+  </section>
 
   <h2>Against the October plan</h2>
+  <section class="panel">
   <figure class="chart" id="bridge">
     <script type="application/json">{"type": "waterfall", "steps": []}</script>
     <figcaption>From the October plan (11 agents, 6% growth, 18 runs a day, £0.13 a run) to this forecast. Each change is applied in turn, in this order.</figcaption>
   </figure>
+  </section>
 
   <h2>By month</h2>
   <div class="table-wrap">

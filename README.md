@@ -34,7 +34,6 @@ skills/     the agent skill, self-contained:
               kit/         its own copy of the kit and chart script
               scripts/     assemble.py puts the kit into a draft; check.py checks before saving (see below)
 examples/   src/ holds the drafts; build.py assembles them here for review in gallery.html
-mockups/    palettes and treatments under review, layered over the kit by the gallery
 ```
 
 ## Fonts

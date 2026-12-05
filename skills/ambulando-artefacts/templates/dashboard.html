@@ -6,7 +6,7 @@
 <title>Agent fleet status</title>
 <style>/*@kit*/</style>
 </head>
-<body>
+<body class="tinted">
 <main class="doc wide">
   <header class="title">
     <h1>Agent fleet</h1>
@@ -23,16 +23,17 @@
     <p>Every run stops at "Sync with Tower" after 30 seconds. Other agents on the same Tower are fine, so the cause is probably Ledger's board export, which grew to 41MB this morning.</p>
   </div>
 
-  <div class="stats">
+  <div class="stats tiles">
     <div class="stat"><div class="label">Runs today</div><div class="value">2,184</div><div class="note">1,960 by this time yesterday</div><span class="spark" data-values="40 22 18 15 30 96 210 260 248 231 240 236 205 133" aria-label="Runs per hour today"></span></div>
-    <div class="stat"><div class="label">Succeeded</div><div class="value">96.8%</div><div class="note bad">−2.2 pts on the 7-day average</div><span class="spark" data-values="99.1 99.0 98.9 99.2 99.0 98.8 96.8" aria-label="Success rate, last 7 days"></span></div>
-    <div class="stat"><div class="label">Median run</div><div class="value">41 s</div><div class="note good">−6 s on the 7-day average</div><span class="spark" data-values="49 47 48 46 45 47 41" aria-label="Median run time, last 7 days"></span></div>
+    <div class="stat"><div class="label">Succeeded</div><div class="value">96.8%</div><div class="note"><span class="delta bad">−2.2 pts</span> on the 7-day average</div><span class="spark" data-values="99.1 99.0 98.9 99.2 99.0 98.8 96.8" aria-label="Success rate, last 7 days"></span></div>
+    <div class="stat"><div class="label">Median run</div><div class="value">41 s</div><div class="note"><span class="delta good">−6 s</span> on the 7-day average</div><span class="spark" data-values="49 47 48 46 45 47 41" aria-label="Median run time, last 7 days"></span></div>
     <div class="stat"><div class="label">Spend today</div><div class="value">£306</div><div class="note">of £350 daily budget</div><span class="spark" data-values="12 18 25 31 52 81 126 162 197 228 255 281 298 306" aria-label="Spend through the day"></span></div>
   </div>
 
-  <div class="cols">
-    <section>
+  <div class="panels">
+    <section class="panel">
       <h2>Runs by hour</h2>
+      <p>Today against yesterday; 14:00 is in progress</p>
       <figure class="chart">
         <script type="application/json">
           {"type": "line", "labels": ["01","02","03","04","05","06","07","08","09","10","11","12","13","14"],
@@ -40,21 +41,23 @@
                       {"name": "Yesterday", "compare": true, "values": [35,20,16,14,26,88,190,241,236,222,215,224,214,190]}],
            "partial": true, "summary": "Runs per hour today track yesterday; the 14:00 hour is still in progress."}
         </script>
-        <figcaption>Runs started each hour; 14:00 is in progress</figcaption>
+        <figcaption>Runs started each hour</figcaption>
       </figure>
     </section>
-    <section>
+    <section class="panel">
       <h2>How runs ended today</h2>
+      <p>2,184 runs; all 38 failures are Ledger</p>
       <figure class="chart">
         <script type="application/json">
-          {"type": "share", "highlight": "Failed", "decimals": 1,
+          {"type": "share", "flag": "Failed", "decimals": 1,
            "parts": [["Succeeded", 2114], ["Retried, then succeeded", 32], ["Failed", 38]]}
         </script>
-        <figcaption>2,184 runs. Failures: 38, all Ledger.</figcaption>
+        <figcaption>Share of today's runs by how they ended</figcaption>
       </figure>
     </section>
   </div>
 
+  <section class="panel">
   <h2>Agents</h2>
   <div class="table-wrap">
     <table>
@@ -70,6 +73,7 @@
       <tfoot><tr><td>All agents</td><td></td><td class="num">2,184</td><td class="num">96.8%</td><td></td><td></td></tr></tfoot>
     </table>
   </div>
+  </section>
   <p class="unsaved">A snapshot at 14:20. It doesn't update; ask Scout for a fresh one.</p>
 </main>
 </body>

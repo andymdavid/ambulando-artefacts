@@ -10,7 +10,7 @@
 <main class="doc">
   <header class="title">
     <h1>Charts in the kit</h1>
-    <p class="lede">Four types, drawn from data in the page. Each answers one question and shows what it's compared with.</p>
+    <p class="lede">Drawn from data in the page. Each answers one question and shows what it's compared with.</p>
   </header>
 
   <h2>Line: change over time</h2>
@@ -23,6 +23,17 @@
                   {"name": "Last year", "compare": true, "values": [15200,16100,17900,19300,22800,24100,26500]}]}
     </script>
     <figcaption>Monthly revenue; December is a forecast</figcaption>
+  </figure>
+
+  <p>Two or three real series (not a baseline) each take a colour, and each is labelled at its end.</p>
+  <figure class="chart">
+    <script type="application/json">
+      {"type": "line", "labels": ["W42","W43","W44","W45","W46","W47","W48","W49"],
+       "series": [{"name": "Opened", "values": [212,198,225,240,231,262,249,318]},
+                  {"name": "Closed", "values": [205,204,219,236,238,250,251,279]}],
+       "zero": false, "summary": "Opened and closed tracked each other until week 49, when 318 opened and 279 closed."}
+    </script>
+    <figcaption>Support tickets opened and closed per week</figcaption>
   </figure>
 
   <h2>Columns: a value per period</h2>
@@ -43,6 +54,16 @@
        "items": [["Direct", 31], ["Search", 27], ["Referral from partners", 18], ["Newsletter", 14], ["Social", 10]]}
     </script>
     <figcaption>Share of new sign-ups by source, November</figcaption>
+  </figure>
+
+  <p>Paired: each category against an earlier value (a thin grey bar), with the change. <code>good</code> colours
+    the change by meaning; <code>flag</code> marks what needs attention.</p>
+  <figure class="chart">
+    <script type="application/json">
+      {"type": "bars", "name": "Week 49", "compareName": "Week 48", "good": "down", "flag": "Login and access",
+       "items": [["Login and access", 112, 41], ["Billing", 61, 66], ["Sync errors", 58, 52], ["Feature questions", 49, 51], ["Other", 38, 39]]}
+    </script>
+    <figcaption>Support tickets by category, week 49 against week 48</figcaption>
   </figure>
 
   <h2>Bullet: progress against a target</h2>

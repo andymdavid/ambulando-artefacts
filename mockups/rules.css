@@ -1,6 +1,0 @@
-/* Mockup C: B, flatter, after stateofaidesign.com. An ink rule under table heads, flatter panels.
-   (No rules under headings: an underlined title reads as generated.) No new fonts. Layered over kit 0.2 by the gallery for comparison. */
-th { color: var(--fg-2); border-bottom: 1.5px solid var(--fg); }
-.callout { border: 0; border-radius: 4px; }
-.callout.note { --tone-bg: color-mix(in srgb, var(--data) 22%, var(--bg)); }
-.stat .value { font-size: 30px; letter-spacing: -0.03em; }

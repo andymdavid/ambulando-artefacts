@@ -1,16 +1,20 @@
-/* Ambulando artefact kit 0.2 — tokens from the Ambulando app theme (AmbulandoTheme.swift), Geist type. */
+/* Ambulando artefact kit 0.3 — app theme (AmbulandoTheme.swift) neutrals, a lilac and orange data palette, Geist type. */
 
 :root {
   color-scheme: light dark;
   --bg: #FFFFFF; --surface: #F7F7F8; --fill: #F0F0F2; --raised: #FFFFFF;
   --fg: #1B1C1F; --fg-2: #45474D; --muted: #6B6E75; --faint: #9A9CA3;
   --border: #EBEBEE; --border-strong: #DCDCE1;
-  --primary: #6E56CF; --on-primary: #FFFFFF; --accent-bg: #F0EDFC; --accent-fg: #5A43B8;
-  --ok: #25613E; --ok-bg: #E6F2E9; --warn: #805400; --warn-bg: #FFF3D6; --warn-fill: #E2A336;
-  --risk: #B42318; --risk-bg: #FEECEB; --info: #215C85; --info-bg: #E8F1F9; --link: #0B5CC7;
-  --cat-1: #6E56CF; --cat-2: #5E8C99; --cat-3: #B4A7F0; --cat-4: #A9C2C9; --cat-5: #DCDCE1;   /* parts of a whole, in order */
+  --primary: #6E56CF; --on-primary: #FFFFFF; --accent-bg: #F3ECFF; --accent-fg: #5A43B8; --link: #5A43B8;
+  --ok: #25613E; --ok-bg: #E6F2E9; --warn: #A63F0C; --warn-bg: #FFEEE6; --attn: #FE7141;
+  --risk: #B42318; --risk-bg: #FEECEB; --info: #215C85; --info-bg: #E8F1F9;
+  /* Data: lilac shapes with a violet cap or line; orange only for what needs attention; teal and sage second. */
+  --data: #CDABFE; --data-soft: #E9DCFF; --data-line: #6E56CF; --line-2: #2F7D8A; --line-3: #5E7F52;
+  --quiet: #7BA2AD; --sage-1: #C8D5C2; --sage-2: #DCE5D9; --sage-3: #EDF2EB;
+  --cat-1: #CDABFE; --cat-2: #7BA2AD; --cat-3: #C8D5C2; --cat-4: #597E87; --cat-5: #E4E2DE;   /* parts of a whole, in order */
+  --field: #CDABFE; --ink: #111111; --on-ink: #F7F8F8; --on-ink-2: #A9ACB3;   /* the same in both modes */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
-  --r-control: 6px; --r-panel: 10px;
+  --r-control: 6px; --r-panel: 12px;
   --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --measure: 68ch;
@@ -20,20 +24,24 @@
     --bg: #0F1011; --surface: #141516; --fill: #191A1B; --raised: #1C1C1F;
     --fg: #F7F8F8; --fg-2: #D0D6E0; --muted: #8A8F98; --faint: #62666D;
     --border: #23252A; --border-strong: #34343A;
-    --primary: #7C6AE6; --accent-bg: #24203A; --accent-fg: #C6BBFF;
-    --ok: #A4D1B5; --ok-bg: #203D2C; --warn: #F3CF80; --warn-bg: #40331C; --warn-fill: #D9A441;
-    --risk: #FCA59D; --risk-bg: #411710; --info: #ADD2F0; --info-bg: #20384C; --link: #8CC4FF;
-    --cat-1: #8B7AEB; --cat-2: #6F9CA8; --cat-3: #4E4387; --cat-4: #3B5A62; --cat-5: #34343A;
+    --primary: #7C6AE6; --accent-bg: #24203A; --accent-fg: #C6BBFF; --link: #C6BBFF;
+    --ok: #A4D1B5; --ok-bg: #203D2C; --warn: #FF9F7A; --warn-bg: #3D2016; --attn: #FE7141;
+    --risk: #FCA59D; --risk-bg: #411710; --info: #ADD2F0; --info-bg: #20384C;
+    --data: #B79AF7; --data-soft: #3A3360; --data-line: #CDABFE; --line-2: #6FB8C5; --line-3: #9CC08D;
+    --quiet: #7BA2AD; --sage-1: #3A4A3E; --sage-2: #2A352D; --sage-3: #1E2621;
+    --cat-1: #C4A6FB; --cat-2: #7BA2AD; --cat-3: #8FA88C; --cat-4: #4E6E76; --cat-5: #3A3A40;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0F1011; --surface: #141516; --fill: #191A1B; --raised: #1C1C1F;
   --fg: #F7F8F8; --fg-2: #D0D6E0; --muted: #8A8F98; --faint: #62666D;
   --border: #23252A; --border-strong: #34343A;
-  --primary: #7C6AE6; --accent-bg: #24203A; --accent-fg: #C6BBFF;
-  --ok: #A4D1B5; --ok-bg: #203D2C; --warn: #F3CF80; --warn-bg: #40331C; --warn-fill: #D9A441;
-  --risk: #FCA59D; --risk-bg: #411710; --info: #ADD2F0; --info-bg: #20384C; --link: #8CC4FF;
-  --cat-1: #8B7AEB; --cat-2: #6F9CA8; --cat-3: #4E4387; --cat-4: #3B5A62; --cat-5: #34343A;
+  --primary: #7C6AE6; --accent-bg: #24203A; --accent-fg: #C6BBFF; --link: #C6BBFF;
+  --ok: #A4D1B5; --ok-bg: #203D2C; --warn: #FF9F7A; --warn-bg: #3D2016; --attn: #FE7141;
+  --risk: #FCA59D; --risk-bg: #411710; --info: #ADD2F0; --info-bg: #20384C;
+  --data: #B79AF7; --data-soft: #3A3360; --data-line: #CDABFE; --line-2: #6FB8C5; --line-3: #9CC08D;
+  --quiet: #7BA2AD; --sage-1: #3A4A3E; --sage-2: #2A352D; --sage-3: #1E2621;
+  --cat-1: #C4A6FB; --cat-2: #7BA2AD; --cat-3: #8FA88C; --cat-4: #4E6E76; --cat-5: #3A3A40;
 }
 
 /* Base */
@@ -85,6 +93,14 @@ pre code { background: none; padding: 0; }
 .stat .note { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .stat .note.good { color: var(--ok); } .stat .note.bad { color: var(--risk); }
 .stat .spark { display: block; width: 100%; height: 28px; margin-top: var(--s2); }   /* the trend under a figure */
+/* Tiles: the figures as cards, for a dashboard or a report whose headline is its numbers. */
+.stats.tiles { gap: var(--s3); }
+.stats.tiles .stat { background: var(--panel, var(--surface)); border-radius: var(--r-panel); padding: var(--s4); }
+body.tinted .stats.tiles .stat { box-shadow: 0 0 0 1px var(--border); }
+.stats.tiles .stat.accent { background: var(--field); color: var(--ink); box-shadow: none; }   /* at most one: the figure that matters most */
+.stats.tiles .stat.accent .label, .stats.tiles .stat.accent .note { color: color-mix(in srgb, var(--ink) 75%, var(--field)); }
+.delta { display: inline-block; font-size: 12px; font-weight: 500; line-height: 18px; padding: 0 6px; border-radius: 999px; background: var(--fill); color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.delta.good { background: var(--ok-bg); color: var(--ok); } .delta.bad { background: var(--risk-bg); color: var(--risk); }
 /* Change coloured by meaning, not direction: .good / .bad (a fall in cost is .good); .flat for neutral. */
 .good { color: var(--ok); } .bad { color: var(--risk); } .flat { color: var(--muted); }
 @media (max-width: 560px) { .stats { grid-template-columns: 1fr 1fr; } }
@@ -98,6 +114,22 @@ pre code { background: none; padding: 0; }
 .callout.ok { --tone: var(--ok); --tone-bg: var(--ok-bg); }
 .callout.warn { --tone: var(--warn); --tone-bg: var(--warn-bg); }
 .callout.risk { --tone: var(--risk); --tone-bg: var(--risk-bg); }
+/* The one block that must be seen: ink in light mode, near-white in dark. One a page, for the recommendation. */
+.callout.ink { --tone: var(--bg); --tone-bg: var(--fg); color: var(--bg); border-color: var(--fg); }
+.callout.ink p { color: color-mix(in srgb, var(--bg) 82%, var(--fg)); } .callout.ink .head { color: var(--bg); }
+
+/* Panels: a card that frames one chart, one table or one group of figures. On a tinted page (body.tinted) they are
+   white cards; on a white page, a light fill. Use them on dashboards and data-heavy reports, not around prose. */
+body.tinted { background: var(--surface); --panel: var(--raised); }
+.panel { background: var(--panel, var(--surface)); border-radius: var(--r-panel); padding: var(--s5); margin-top: var(--s4); min-width: 0; }
+body.tinted .panel { box-shadow: 0 0 0 1px var(--border); }
+.panel > :first-child { margin-top: 0; }
+.panel > h2:first-child { font-size: 16px; line-height: 1.4; letter-spacing: 0; }   /* a panel's title (an h2, styled small) */
+.panel > h2:first-child + p { margin-top: var(--s1); color: var(--muted); font-size: 14px; }   /* and its one-line subtitle */
+.panel > .chart:last-child, .panel > .table-wrap:last-child { margin-bottom: 0; }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s4); margin-top: var(--s4); }
+.panels > .panel { margin-top: 0; }
+@media (max-width: 560px) { .panel { padding: var(--s4); } }
 
 /* Tags */
 .tag { display: inline-block; font-size: 12px; line-height: 18px; font-weight: 500; padding: 0 var(--s2); border-radius: 999px; background: var(--fill); color: var(--fg-2); white-space: nowrap; }
@@ -117,10 +149,11 @@ caption { caption-side: bottom; text-align: left; font-size: 12px; color: var(--
 
 /* Bars: <span class="bar" style="--v:.62"></span> */
 .bar { display: inline-block; width: 100%; min-width: 48px; height: 6px; border-radius: 3px; background: var(--fill); position: relative; overflow: hidden; vertical-align: middle; }
-.bar::after { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--v, 0) * 100%); background: var(--primary); border-radius: 3px; }
+.bar::after { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--v, 0) * 100%); background: var(--data-line); border-radius: 3px; }
 .bar.ok::after { background: var(--ok); } .bar.warn::after { background: var(--warn); } .bar.risk::after { background: var(--risk); }
 
-/* Charts (drawn by the kit's chart script from <figure class="chart"><script type="application/json">…) */
+/* Charts (drawn by the kit's chart script from <figure class="chart"><script type="application/json">…).
+   Columns and bars: lilac with a violet cap; the one that matters solid (lit, violet) or flagged (orange). */
 .chart { margin: var(--s5) 0 0; max-width: 100%; }
 .chart-svg { display: block; overflow: visible; font-family: var(--sans); font-variant-numeric: tabular-nums; }
 .chart-svg .grid { stroke: var(--border); stroke-width: 1; }
@@ -128,41 +161,52 @@ caption { caption-side: bottom; text-align: left; font-size: 12px; color: var(--
 .chart-svg .axis { fill: var(--muted); font-size: 12px; }
 .chart-svg .label { fill: var(--fg-2); font-size: 13px; }
 .chart-svg .value, .chart-svg .end { fill: var(--fg); font-size: 13px; font-weight: 500; }
-.chart-svg .series { fill: none; stroke: var(--series, var(--primary)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.chart-svg .series.compare { stroke: var(--faint); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.chart-svg .delta { fill: var(--muted); font-size: 12px; } .chart-svg .delta.good { fill: var(--ok); } .chart-svg .delta.bad { fill: var(--risk); }
+.chart-svg .series { fill: none; stroke: var(--data-line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart-svg .series.s1 { stroke: var(--line-2); } .chart-svg .series.s2 { stroke: var(--line-3); }
+.chart-svg .series.compare { stroke: var(--quiet); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .chart-svg .series.partial { stroke-dasharray: 3 4; }
-.chart-svg .dot { fill: var(--series, var(--primary)); }
-.chart-svg .col { fill: var(--series, var(--primary)); }
-.chart-svg .col.muted { fill: var(--border-strong); }
-.chart-svg .col.flagged { fill: var(--warn-fill); }
+.chart-svg .area { fill: var(--data-line); opacity: 0.08; }
+.chart-svg .dot { fill: var(--data-line); } .chart-svg .dot.s1 { fill: var(--line-2); } .chart-svg .dot.s2 { fill: var(--line-3); }
+.chart-svg .col { fill: var(--data); } .chart-svg .cap { fill: var(--data-line); }
+.chart-svg .col.muted { fill: var(--data-soft); } .chart-svg .cap.muted { fill: var(--data); }
+.chart-svg .col.lit { fill: var(--data-line); }
+.chart-svg .col.flagged, .chart-svg .col.bad { fill: var(--attn); }
+.chart-svg .col.prev { fill: var(--border-strong); }
 .chart-svg .target-label { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
 .chart-svg .target { stroke: var(--fg-2); stroke-width: 1; stroke-dasharray: 2 3; }
-.chart-svg .tick { stroke: var(--fg); stroke-width: 2; }
-.chart-svg .band-0 { fill: var(--border-strong); } .chart-svg .band-1 { fill: var(--border); } .chart-svg .band-2 { fill: var(--fill); }
+/* Bullet: an ink value over sage bands, the target in orange. */
+.chart-svg.bullet .col { fill: var(--fg); }
+.chart-svg .tick { stroke: var(--attn); stroke-width: 3; }
+.chart-svg .band-0 { fill: var(--sage-1); } .chart-svg .band-1 { fill: var(--sage-2); } .chart-svg .band-2 { fill: var(--sage-3); }
 .chart-svg .scrub-rule { stroke: var(--border-strong); }
 .chart-svg .tip { fill: var(--fg); font-size: 12px; font-weight: 500; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
-.chart-key { display: flex; gap: var(--s4); font-size: 12px; color: var(--muted); margin-bottom: var(--s2); }
-.chart-key span::before { content: ''; display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--series, var(--primary)); vertical-align: middle; margin-right: 6px; }
-.chart-key span.compare::before { border-top: 1.5px dashed var(--faint); }
+.chart-key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: 12px; color: var(--muted); margin-bottom: var(--s2); }
+.chart-key span::before { content: ''; display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--data-line); vertical-align: middle; margin-right: 6px; }
+.chart-key span.s1::before { border-top-color: var(--line-2); } .chart-key span.s2::before { border-top-color: var(--line-3); }
+.chart-key span.compare::before { border-top: 1.5px dashed var(--quiet); }
+.chart-key span.swatch::before { width: 10px; height: 10px; border: 0; border-radius: 2px; background: var(--data); vertical-align: -1px; }
+.chart-key span.swatch.prev::before { background: var(--border-strong); }
 .chart-error { font-size: 13px; color: var(--risk); }
-/* Share: segments in category order; one may be lit. */
+/* Share: segments in category order; one may be lit (violet) or flagged (orange). */
 .chart-svg .seg.s0 { fill: var(--cat-1); } .chart-svg .seg.s1 { fill: var(--cat-2); } .chart-svg .seg.s2 { fill: var(--cat-3); }
-.chart-svg .seg.s3 { fill: var(--cat-4); } .chart-svg .seg.s4 { fill: var(--cat-5); } .chart-svg .seg.lit { fill: var(--warn-fill); }
-.chart-key.parts { flex-wrap: wrap; gap: var(--s1) var(--s4); margin: var(--s3) 0 0; font-size: 13px; color: var(--fg-2); }
+.chart-svg .seg.s3 { fill: var(--cat-4); } .chart-svg .seg.s4 { fill: var(--cat-5); }
+.chart-svg .seg.lit { fill: var(--data-line); } .chart-svg .seg.flagged { fill: var(--attn); }
+.chart-key.parts { margin: var(--s3) 0 0; font-size: 13px; color: var(--fg-2); }
 .chart-key.parts span::before { width: 10px; height: 10px; border: 0; border-radius: 2px; background: var(--cat-1); vertical-align: -1px; }
 .chart-key.parts span[data-k="1"]::before { background: var(--cat-2); } .chart-key.parts span[data-k="2"]::before { background: var(--cat-3); }
 .chart-key.parts span[data-k="3"]::before { background: var(--cat-4); } .chart-key.parts span[data-k="4"]::before { background: var(--cat-5); }
-.chart-key.parts span.lit::before { background: var(--warn-fill); }
-/* Waterfall: totals in ink; changes coloured by whether they are good news. */
-.chart-svg .col.total { fill: var(--fg-2); } .chart-svg .label.total { fill: var(--fg); font-weight: 500; }
-.chart-svg .col.good { fill: var(--series, var(--primary)); } .chart-svg .col.bad { fill: var(--warn-fill); }
+.chart-key.parts span.lit::before { background: var(--data-line); } .chart-key.parts span.flagged::before { background: var(--attn); }
+/* Waterfall: totals in ink; changes lilac when good news, orange when not. */
+.chart-svg .col.total { fill: var(--fg); } .chart-svg .label.total { fill: var(--fg); font-weight: 500; }
+.chart-svg .col.good { fill: var(--data); }
 .chart-svg .link { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 2 2; }
 /* Sparkline: inline, the height of a line of text. */
 .spark { display: inline-block; width: 5em; height: 1.25em; vertical-align: -0.25em; }
 .spark-svg { display: block; overflow: visible; }
-.spark-svg .line { fill: none; stroke: var(--series, var(--primary)); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
-.spark-svg .area { fill: var(--series, var(--primary)); opacity: 0.12; }
-.spark-svg .dot { fill: var(--series, var(--primary)); }
+.spark-svg .line { fill: none; stroke: var(--data-line); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.spark-svg .area { fill: var(--data-line); opacity: 0.12; }
+.spark-svg .dot { fill: var(--data-line); }
 
 /* Layout */
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s5); }
@@ -201,7 +245,6 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
    .versus, .points, .stats, a chart, a list or a paragraph; .bottom sends a block to the foot.
    Below 640px wide the deck becomes a reading view. */
 .deck {
-  --field: #CDABFE; --ink: #111111; --paper-on-ink: #F7F8F8; --muted-on-ink: #9A9CA3;
   position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; background: var(--surface);
 }
 .deck .stage { position: relative; overflow: hidden; }
@@ -229,8 +272,8 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 .slide.cover .run span + span { color: var(--ink); opacity: 0.7; }
 /* Ink: a dark ground for section breaks and the close. */
 .slide.ink { background: var(--ink); }
-.slide.ink h1, .slide.ink h2, .slide.ink .statement { color: var(--paper-on-ink); } .slide.ink .run { color: var(--muted-on-ink); }
-.slide.ink p, .slide.ink li, .slide.ink .run span + span { color: var(--muted-on-ink); }
+.slide.ink h1, .slide.ink h2, .slide.ink .statement { color: var(--on-ink); } .slide.ink .run { color: var(--on-ink-2); }
+.slide.ink p, .slide.ink li, .slide.ink .run span + span { color: var(--on-ink-2); }
 
 /* Versus: two to four values as proportional blocks, the number set large inside or beside its block. */
 .slide .versus { display: grid; gap: 16px; margin-top: 64px; }
@@ -253,7 +296,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 .slide .points .n { font-size: 30px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 .slide .points h3 { font-size: 48px; line-height: 1.1; letter-spacing: -0.025em; margin-top: 0; } .slide .points .n + h3 { margin-top: 56px; }
 .slide .points p { font-size: 32px; margin-top: 20px; }
-.slide.ink .points > div { border-color: var(--paper-on-ink); } .slide.ink .points .n { color: var(--muted-on-ink); } .slide.ink .points h3 { color: var(--paper-on-ink); }
+.slide.ink .points > div { border-color: var(--on-ink); } .slide.ink .points .n { color: var(--on-ink-2); } .slide.ink .points h3 { color: var(--on-ink); }
 
 .slide .stats { margin-top: 72px; gap: 56px 64px; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
 .slide .stat { border-top: 3px solid var(--fg); padding-top: 24px; }
@@ -302,10 +345,10 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
   .slide .chart-key, .slide figcaption { font-size: 12px; }
   .slide .notes { display: block; margin-top: var(--s4); font-size: 14px; line-height: 1.5; color: var(--muted); }
   .slide .notes::before { content: 'Notes'; display: block; font-weight: 500; color: var(--fg-2); }
-  .slide.ink .notes::before { color: var(--paper-on-ink); }
+  .slide.ink .notes::before { color: var(--on-ink); }
   .slide.cover .notes, .slide.cover .notes::before { color: var(--ink); }
   .slide :is(h2, .statement) + .bottom { margin-top: var(--s3); }
-  .slide.ink .notes { color: var(--muted-on-ink); }
+  .slide.ink .notes { color: var(--on-ink-2); }
 }
 @media print {
   .deck { position: static; display: block; } .deck .nav { display: none; }
