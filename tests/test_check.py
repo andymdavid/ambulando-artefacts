@@ -66,7 +66,7 @@ class BrokenChart(unittest.TestCase):
 class Examples(unittest.TestCase):
     def test_examples_are_clean(self):
         for engine in ENGINES or ['']:
-            for name in ('report', 'presentation', 'cost-model', 'charts'):
+            for name in sorted(p.stem for p in (ROOT / 'examples').glob('*.html')):   # every example
                 with self.subTest(engine=engine, example=name):
                     code, report = run(ROOT / 'examples' / f'{name}.html', *(['--engine', engine] if engine else ['--static']))
                     self.assertEqual(code, 0)
